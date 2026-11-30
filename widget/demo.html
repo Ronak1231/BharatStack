@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tandoor & Table — Smart Chatbot Integration Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: rgba(30, 41, 59, 0.7);
+      --card-border: rgba(148, 163, 184, 0.15);
+      --accent: #d97706;
+      --accent-hover: #b45309;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #1e293b, var(--bg));
+      color: var(--text);
+      min-height: 100vh;
+      padding: 40px 20px;
+      line-height: 1.6;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3rem;
+      font-weight: 700;
+      color: #fbbf24;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(217, 119, 6, 0.15);
+      color: #fbbf24;
+      border: 1px solid rgba(217, 119, 6, 0.3);
+      padding: 4px 12px;
+      border-radius: 99px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 12px;
+    }
+
+    /* Fast Action Section */
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 40px;
+    }
+    .action-btn {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      backdrop-filter: blur(10px);
+    }
+    .action-btn:hover {
+      background: rgba(51, 65, 85, 0.8);
+      border-color: #fbbf24;
+      color: #fbbf24;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Cards Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+      margin-bottom: 40px;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 24px;
+      backdrop-filter: blur(12px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s ease;
+    }
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(251, 191, 36, 0.4);
+    }
+    .card h3 {
+      font-size: 1.3rem;
+      margin-bottom: 6px;
+      color: #f1f5f9;
+    }
+    .card .price {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #38bdf8;
+      margin-bottom: 12px;
+    }
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 18px;
+      flex-grow: 1;
+    }
+    .card-btn {
+      background: rgba(251, 191, 36, 0.1);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      color: #fbbf24;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      width: 100%;
+      text-align: center;
+    }
+    .card-btn:hover {
+      background: #fbbf24;
+      color: #0f172a;
+    }
+
+    /* Footer info */
+    .info-box {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 14px;
+      padding: 20px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .info-box code {
+      background: rgba(0, 0, 0, 0.4);
+      color: #38bdf8;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="badge">Next-Gen Website Chatbot Integration</div>
+      <h1>Tandoor & Table</h1>
+      <p class="subtitle">Fine Pure Vegetarian Dining Across 5 Branches in Pune</p>
+    </header>
+
+    <div class="section-title">
+      ⚡ One-Click Website Triggers (Clicks directly communicate with the AI Bot)
+    </div>
+    <div class="quick-actions">
+      <button class="action-btn" onclick="window.BizBot.ask('What do you recommend for dinner?')">
+        🍲 Chef's Recommendations
+      </button>
+      <button class="action-btn" onclick="window.BizBot.ask('What are the prices for Paneer Butter Masala, Butter Naan, and Biryani?')">
+        💰 Check Menu & Dish Prices
+      </button>
+      <button class="action-btn" onclick="window.BizBot.ask('Where are your 5 branches in Pune located and what are their phone numbers?')">
+        📍 Pune Branches & Contacts
+      </button>
+      <button class="action-btn" onclick="window.BizBot.ask('Do you serve Jain food without onion and garlic?')">
+        🌿 Jain & Dietary Options
+      </button>
+      <button class="action-btn" onclick="window.BizBot.ask('What is the capacity and package cost for your banquet halls?')">
+        🏢 Banquet Hall Inquiry
+      </button>
+    </div>
+
+    <div class="section-title">
+      🍽️ Featured Dishes (Interactive Menu Cards)
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div>
+          <h3>Paneer Butter Masala</h3>
+          <div class="price">₹220</div>
+          <p>Slow-simmered rich tomato and cashew gravy with tender cottage cheese cubes. 100% Pure Veg.</p>
+        </div>
+        <button class="card-btn" onclick="window.BizBot.ask('Tell me about the Paneer Butter Masala and if it can be prepared Jain.')">
+          Ask AI About This Dish →
+        </button>
+      </div>
+
+      <div class="card">
+        <div>
+          <h3>Butter Naan</h3>
+          <div class="price">₹45</div>
+          <p>Traditional clay tandoor-fired leavened bread brushed generously with pure butter.</p>
+        </div>
+        <button class="card-btn" onclick="window.BizBot.ask('What is the price of Butter Naan and what curries pair best with it?')">
+          Ask Pairing Suggestion →
+        </button>
+      </div>
+
+      <div class="card">
+        <div>
+          <h3>The Royal Thali</h3>
+          <div class="price">₹350 - ₹450</div>
+          <p>A grand banquet on one platter: 3 specialty curries, dal makhani, choice of breads, rice, and hot mithai.</p>
+        </div>
+        <button class="card-btn" onclick="window.BizBot.ask('What items are included in The Royal Thali platter?')">
+          Ask What's Included →
+        </button>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <strong>💡 How This Works:</strong>
+      <p style="margin-top: 6px;">
+        Instead of a passive chat bubble sitting in the corner, any button on this website calls
+        <code>window.BizBot.ask("Your Question")</code>. The chatbot immediately slides open, sends the query,
+        and provides an instant, grounded response with facts, prices, and branch details.
+      </p>
+    </div>
+  </div>
+
+  <!-- Chatbot Widget Integration -->
+  <!-- Set data-api to your backend (e.g., https://web-chatbot-ipyv.onrender.com or http://localhost:8000) -->
+  <script src="widget.js"
+          data-key="tk_IdFD98PcWPz6XVFeE8EL8jmBgUY4Wml8"
+          data-api="https://web-chatbot-ipyv.onrender.com"
+          data-starter-pills="🍲 Menu & Prices,📍 Pune Branches,🌿 Jain Options,🏢 Banquet Halls"
+          defer></script>
+
+</body>
+</html>

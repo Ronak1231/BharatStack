@@ -1,0 +1,7 @@
+# Same rules for Cloudflare Pages / Netlify (use the same build command; output dir "public")
+/widget.js
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=300
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: no-referrer

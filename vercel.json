@@ -1,0 +1,20 @@
+{
+  "buildCommand": "mkdir -p public && cp -r dashboard/. public/ && cp widget/widget.js public/widget.js && cp widget/demo.html public/demo.html",
+  "outputDirectory": "public",
+  "headers": [
+    {
+      "source": "/widget.js",
+      "headers": [
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Cache-Control", "value": "public, max-age=300" }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "no-referrer" }
+      ]
+    }
+  ]
+}

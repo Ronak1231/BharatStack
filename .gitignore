@@ -1,0 +1,40 @@
+# ---- Secrets & Environment ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.cert
+*.crt
+
+# ---- Database & Local State ----
+*.sqlite
+*.sqlite3
+*.db
+bot.db
+
+# ---- Backups & Dumps ----
+*.bak
+*.dump
+*.sql
+*.zip
+*.tar.gz
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+env/
+venv/
+
+# ---- Build & Public Artifacts ----
+public/
+dist/
+build/
+*.egg-info/
+
+# ---- OS Files ----
+.DS_Store
+Thumbs.db

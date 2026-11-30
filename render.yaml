@@ -1,0 +1,47 @@
+# Render Blueprint: New + > Blueprint > pick this repo.
+# NOTE: Render has no free cron job / worker, so weekly re-scrapes run from GitHub Actions
+# (.github/workflows/rescrape.yml). See README "Scheduled re-scraping".
+services:
+  - type: web
+    name: bizbot-api
+    runtime: docker
+    plan: free
+    region: singapore          # closest free region to India; keep your Neon project in a nearby region
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL        # Neon *pooled* connection string
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
+      - key: DASHBOARD_ORIGINS   # exact origin(s), comma-separated; no paths or trailing slash
+        sync: false
+      - key: GEMINI_CHAT_MODEL
+        value: gemini-2.5-flash
+      - key: GEMINI_EMBED_MODEL
+        value: gemini-embedding-001
+      - key: EMBED_DIM
+        value: "768"
+      - key: CRAWL_USER_AGENT
+        value: BizBotCrawler/1.0 (+mailto:you@example.com)
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: WHATSAPP_VERIFY_TOKEN
+        generateValue: true
+      - key: WHATSAPP_APP_SECRET
+        sync: false
+      - key: WHATSAPP_TOKEN
+        sync: false
+      - key: SUPERADMIN_EMAIL
+        sync: false
+      - key: SUPERADMIN_PASSWORD
+        sync: false
