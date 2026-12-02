@@ -6,7 +6,7 @@ services:
     name: bizbot-api
     runtime: docker
     plan: free
-    region: singapore          # closest free region to India; keep your Neon project in a nearby region
+    region: oregon             # US West (Oregon) avoids Gemini API free-tier regional 400 geo-blocks
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
     autoDeploy: true
@@ -44,4 +44,8 @@ services:
       - key: SUPERADMIN_EMAIL
         sync: false
       - key: SUPERADMIN_PASSWORD
+        sync: false
+      - key: REVIEWER_EMAIL
+        sync: false
+      - key: REVIEWER_PASSWORD
         sync: false

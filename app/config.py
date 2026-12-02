@@ -38,6 +38,8 @@ class Settings(BaseSettings):
 
     superadmin_email: str = "admin@example.com"
     superadmin_password: str = "change-me-now"
+    reviewer_email: str = ""
+    reviewer_password: str = ""
 
     @property
     def sqlalchemy_url(self) -> str:

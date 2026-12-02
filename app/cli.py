@@ -37,9 +37,13 @@ def cmd_seed(_args) -> int:
 
 
 def cmd_seed_tandoor(_args) -> int:
-    from app.seed import seed_tandoor_demo
-    info = seed_tandoor_demo(with_knowledge=bool(get_settings().gemini_api_key))
+    from app.seed import ensure_reviewer_user, seed_tandoor_demo
+    s = get_settings()
+    info = seed_tandoor_demo(with_knowledge=bool(s.gemini_api_key))
     print("Tandoor demo tenant:", info)
+    if s.reviewer_email and s.reviewer_password:
+        r = ensure_reviewer_user(s.reviewer_email, s.reviewer_password, "tandoor-demo")
+        print("Reviewer user:", r)
     return 0
 
 

@@ -135,3 +135,18 @@ def seed_tandoor_demo(with_knowledge: bool = True) -> dict:
                 db.rollback()
                 print(f"Skipped Tandoor sample knowledge (Gemini unavailable): {e}")
         return {"created": created, "slug": t.slug, "api_key": t.api_key, "knowledge_loaded": knowledge}
+
+
+def ensure_reviewer_user(email: str, password: str, tenant_slug: str = "tandoor-demo") -> dict:
+    """Create or ensure a read-only hackathon reviewer user pinned to the given tenant."""
+    email_norm = email.strip().lower()
+    with SessionLocal() as db:
+        t = db.scalar(select(Tenant).where(Tenant.slug == tenant_slug))
+        if not t:
+            return {"created": False, "reason": f"Tenant '{tenant_slug}' not found"}
+        existing = db.scalar(select(User).where(User.email == email_norm))
+        if existing:
+            return {"created": False, "email": email_norm, "role": existing.role, "tenant_slug": tenant_slug}
+        db.add(User(email=email_norm, password_hash=hash_password(password), role="reviewer", tenant_id=t.id))
+        db.commit()
+        return {"created": True, "email": email_norm, "role": "reviewer", "tenant_slug": tenant_slug}

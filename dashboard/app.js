@@ -89,6 +89,7 @@ function loginView() {
 async function tenantsView() {
   const wrap = h("main", {}, h("h1", {}, "Clients"));
   const list = h("div", {});
+  const usersList = h("div", { style: "margin-top:.8rem" });
   const name = h("input", { placeholder: "Business name", required: true }), type = h("select", {}, ["gym", "clinic", "coaching", "real_estate", "other"].map((t) => h("option", { value: t }, t.replace("_", " "))));
   const owner = h("input", { type: "email", placeholder: "Owner email (lead alerts)" }), aem = h("input", { type: "email", placeholder: "Client login email" }), apw = h("input", { type: "text", placeholder: "Client login password (8+ chars)" });
   const create = h("form", { class: "card", onsubmit: async (ev) => {
@@ -96,20 +97,48 @@ async function tenantsView() {
     const r = await act(() => api("/api/admin/tenants", { method: "POST", body: { name: name.value, business_type: type.value, owner_email: owner.value, admin_email: aem.value || null, admin_password: apw.value || null } }), "Client created");
     if (r) tenantsView();
   } }, h("h2", {}, "Add a client"), h("div", { class: "row" }, h("div", { class: "grow" }, name), h("div", {}, type)), h("div", { class: "row", style: "margin-top:.5rem" }, h("div", { class: "grow" }, owner), h("div", { class: "grow" }, aem), h("div", { class: "grow" }, apw)), h("p", {}, h("button", { class: "primary" }, "Create client")));
-  wrap.append(create, h("div", { class: "card" }, h("h2", {}, "All clients"), list));
+
+  const uTenant = h("select", {});
+  const uRole = h("select", {}, [
+    h("option", { value: "reviewer" }, "Hackathon Reviewer (read-only + extraction preview, no widget key)"),
+    h("option", { value: "tenant_admin" }, "Client Admin (full edit for that tenant)")
+  ]);
+  const uEmail = h("input", { type: "email", placeholder: "Team/judge email", required: true });
+  const uPass = h("input", { type: "text", placeholder: "Password (8+ chars)", required: true });
+  const createUser = h("form", { class: "card", onsubmit: async (ev) => {
+    ev.preventDefault();
+    const r = await act(() => api("/api/admin/users", { method: "POST", body: { tenant_id: uTenant.value, email: uEmail.value, password: uPass.value, role: uRole.value } }), "Login created");
+    if (r) tenantsView();
+  } }, h("h2", {}, "Team & Reviewer Logins"),
+    h("p", { class: "muted" }, "Create a non-superadmin login so hackathon judges or team members can inspect the knowledge base and run extraction previews without editing the database or seeing the widget embed key."),
+    h("div", { class: "row" }, h("div", { class: "grow" }, uTenant), h("div", { class: "grow" }, uRole)),
+    h("div", { class: "row", style: "margin-top:.5rem" }, h("div", { class: "grow" }, uEmail), h("div", { class: "grow" }, uPass)),
+    h("p", {}, h("button", { class: "primary" }, "Create login")),
+    usersList);
+
+  wrap.append(create, h("div", { class: "card" }, h("h2", {}, "All clients"), list), createUser);
   $app.replaceChildren(shell(wrap, true));
   animateView();
-  const tenants = await act(() => api("/api/admin/tenants")) || [];
-  list.replaceChildren(tenants.length ? h("table", {}, h("thead", {}, h("tr", {}, ["Name", "Type", "Last crawled", ""].map((x) => h("th", {}, x)))), h("tbody", {}, tenants.map((t) => h("tr", {},
+  const [tenants, users] = await Promise.all([act(() => api("/api/admin/tenants")), act(() => api("/api/admin/users"))]);
+  const tList = tenants || [];
+  const tMap = Object.fromEntries(tList.map((t) => [t.id, t.name]));
+  uTenant.replaceChildren(...tList.map((t) => h("option", { value: t.id }, `${t.name} (${t.slug})`)));
+  list.replaceChildren(tList.length ? h("table", {}, h("thead", {}, h("tr", {}, ["Name", "Type", "Last crawled", ""].map((x) => h("th", {}, x)))), h("tbody", {}, tList.map((t) => h("tr", {},
     h("td", {}, t.name, h("div", { class: "muted" }, t.slug)), h("td", {}, t.business_type), h("td", {}, fmt(t.last_crawled_at)),
     h("td", {}, h("button", { onclick: () => { S.tenantId = t.id; sessionStorage.setItem("bb_pick", t.id); S.tab = "overview"; route(); } }, "Open"), " ",
       h("button", { class: "danger", onclick: async () => { if (confirm(`Delete ${t.name} and all its data?`)) { await act(() => api("/api/admin/tenants/" + t.id, { method: "DELETE" }), "Deleted"); tenantsView(); } } }, "Delete")))))) : h("p", { class: "muted" }, "No clients yet. Add your first one above."));
+  const uList = users || [];
+  usersList.replaceChildren(uList.length ? h("table", {}, h("thead", {}, h("tr", {}, ["Email", "Role", "Client", ""].map((x) => h("th", {}, x)))), h("tbody", {}, uList.map((u) => h("tr", {},
+    h("td", {}, u.email), h("td", {}, pill(u.role === "reviewer" ? "ok" : "new"), " ", u.role), h("td", {}, tMap[u.tenant_id] || u.tenant_id || "—"),
+    h("td", {}, h("button", { class: "danger", onclick: async () => { if (confirm(`Remove login ${u.email}?`)) { await act(() => api("/api/admin/users/" + u.id, { method: "DELETE" }), "Removed"); tenantsView(); } } }, "Remove")))))) : h("p", { class: "muted" }, "No team or reviewer logins yet."));
 }
 
 // ------------------------------------------------------------------ shell
+const isReviewer = () => S.role === "reviewer";
 const TABS = [["overview", "Overview"], ["knowledge", "Knowledge"], ["faqs", "FAQs"], ["conversations", "Conversations"], ["leads", "Leads"], ["settings", "Settings"]];
 function shell(content, tenantsPage) {
-  const nav = h("nav", { class: "side" }, h("div", { class: "brand" }, "BizBot"), h("div", { class: "who" }, S.email));
+  const roleLabel = isReviewer() ? " · reviewer (read-only)" : (S.role === "super_admin" ? " · super admin" : "");
+  const nav = h("nav", { class: "side" }, h("div", { class: "brand" }, "BizBot"), h("div", { class: "who" }, S.email + roleLabel));
   if (S.role === "super_admin") nav.append(h("button", { "aria-current": tenantsPage ? "page" : null, onclick: () => { S.tenantId = null; sessionStorage.removeItem("bb_pick"); route(); } }, "All clients"));
   if (!tenantsPage) TABS.forEach(([k, label]) => nav.append(h("button", { "aria-current": S.tab === k ? "page" : null, onclick: () => { S.tab = k; route(); } }, label)));
   nav.append(h("div", { class: "spacer" }), h("button", { onclick: logout }, "Sign out"));
@@ -133,9 +162,16 @@ async function overview(t) {
   const s = await api("/api/stats"), kb = await api("/api/kb");
   const widgetUrl = window.BIZBOT_WIDGET_URL || location.origin + "/widget.js";
   const apiBase = API || location.origin;
+  const statsGrid = h("div", { class: "grid" }, [["Conversations (7 days)", s.conversations_7d], ["Messages (7 days)", s.messages_7d], ["Leads (7 days)", s.leads_7d], ["Leads total", s.leads_total], ["Messages today", `${s.messages_24h} / ${s.daily_cap}`], ["Knowledge chunks", kb.chunks]].map(([l, v]) => h("div", { class: "stat" }, h("b", {}, v), l)));
+  if (isReviewer() || !t.api_key) {
+    return h("div", {}, statsGrid,
+      h("div", { class: "card", style: "margin-top:1.1rem" }, h("h2", {}, "Reviewer access (read-only)"),
+        h("p", { class: "muted" }, "You can inspect the knowledge base, FAQs, conversations, leads, and run live extraction previews on the Knowledge tab. The widget embed script and tenant API key are hidden for reviewer accounts."),
+        h("a", { class: "btn-link", href: "/demo.html", target: "_blank", rel: "noopener" }, "Open Live Sample Site →")));
+  }
   const snippet = `<script src="${widgetUrl}" data-key="${t.api_key}" data-api="${apiBase}" defer></` + `script>`;
   const demoHref = `/demo.html?key=${encodeURIComponent(t.api_key)}&api=${encodeURIComponent(apiBase)}&name=${encodeURIComponent(t.name)}`;
-  return h("div", {}, h("div", { class: "grid" }, [["Conversations (7 days)", s.conversations_7d], ["Messages (7 days)", s.messages_7d], ["Leads (7 days)", s.leads_7d], ["Leads total", s.leads_total], ["Messages today", `${s.messages_24h} / ${s.daily_cap}`], ["Knowledge chunks", kb.chunks]].map(([l, v]) => h("div", { class: "stat" }, h("b", {}, v), l))),
+  return h("div", {}, statsGrid,
     h("div", { class: "card", style: "margin-top:1.1rem" }, h("h2", {}, "Add the chatbot to any website"), h("p", { class: "muted" }, "This framework-independent script works on HTML sites, CMS platforms, and React or other web apps. Add it to the site-wide footer or root layout wherever custom scripts are allowed."), h("pre", {}, snippet),
       h("div", { class: "row" },
         h("button", { onclick: () => navigator.clipboard.writeText(snippet).then(() => toast("Copied")) }, "Copy snippet"),
@@ -145,9 +181,51 @@ async function overview(t) {
 
 // ------------------------------------------------------------------ knowledge
 async function knowledge(t) {
+  const ro = isReviewer();
   const wrap = h("div", {});
-  const [sources, jobs, kb] = await Promise.all([api("/api/sources"), api("/api/crawl/jobs"), api("/api/kb")]);
+  const [sources, jobs, kb, chunks] = await Promise.all([api("/api/sources"), api("/api/crawl/jobs"), api("/api/kb"), api("/api/kb/chunks")]);
   const running = jobs.some((j) => ["queued", "running"].includes(j.status));
+
+  // Stateless extraction sandbox (available to reviewers and admins; never alters DB)
+  const previewUrl = h("input", { type: "url", placeholder: "https://example.com/menu", value: location.origin + "/demo.html", required: true });
+  const previewOut = h("div", { style: "margin-top:.8rem" });
+  const previewBtn = h("button", { class: "primary", type: "submit" }, "Run extraction preview");
+  const previewCard = h("div", { class: "card" },
+    h("h2", {}, "Try live extraction (no database changes)"),
+    h("p", { class: "muted" }, "Test the SSRF-guarded crawler, HTML/table/JSON-LD extractor, and chunker on any public URL without modifying the knowledge base."),
+    h("form", { class: "row", onsubmit: async (ev) => {
+      ev.preventDefault();
+      previewBtn.disabled = true;
+      previewOut.replaceChildren(h("p", { class: "muted" }, "Fetching and extracting…"));
+      const res = await act(() => api("/api/extract-preview", { method: "POST", body: { url: previewUrl.value } }));
+      previewBtn.disabled = false;
+      if (!res) { previewOut.replaceChildren(); return; }
+      previewOut.replaceChildren(
+        h("p", {}, pill("ok"), ` ${res.title || res.url} · ${res.chunks_count} chunks extracted (not saved to DB)`),
+        h("label", {}, "Extracted business details (JSON-LD / regex)"),
+        h("pre", {}, JSON.stringify(res.business_info || {}, null, 2)),
+        h("label", {}, `Extracted chunks preview (${res.chunks.length} shown)`),
+        res.chunks.map((c) => h("pre", {}, (c.heading ? `[${c.heading}]\n` : "") + c.content)));
+    } },
+      h("div", { class: "grow" }, previewUrl),
+      previewBtn,
+      h("button", { type: "button", onclick: () => { previewUrl.value = location.origin + "/demo.html"; } }, "Sample site")),
+    previewOut);
+
+  const info = h("textarea", { style: "min-height:160px", class: "mono", disabled: ro }); info.value = JSON.stringify(kb.business_info || {}, null, 2);
+  const lastJob = jobs[0];
+
+  if (ro) {
+    wrap.append(
+      previewCard,
+      h("div", { class: "card" }, h("h2", {}, "Sources (read-only)"),
+        sources.length ? h("table", {}, h("thead", {}, h("tr", {}, ["Source", "Status", "Chunks"].map((x) => h("th", {}, x)))), h("tbody", {}, sources.map((s) => h("tr", {}, h("td", {}, s.name || s.url, h("div", { class: "muted" }, s.type)), h("td", {}, pill(s.status)), h("td", {}, s.chunks))))) : h("p", { class: "muted" }, "No sources yet.")),
+      h("div", { class: "card" }, h("h2", {}, `Knowledge chunks (${kb.chunks})`),
+        chunks.length ? chunks.map((c) => h("div", { style: "margin-bottom:.7rem" }, h("div", { class: "muted" }, `${c.kind} · ${c.heading || c.page_title || c.source_url}`), h("pre", {}, c.content))) : h("p", { class: "muted" }, "No chunks indexed yet.")),
+      h("div", { class: "card" }, h("h2", {}, "Business details found"), info));
+    return wrap;
+  }
+
   const consent = h("input", { type: "checkbox", checked: t.consent_scraping });
   consent.addEventListener("change", () => act(() => api("/api/tenant", { method: "PATCH", body: { consent_scraping: consent.checked } }), consent.checked ? "Consent recorded" : "Consent removed"));
   const url = h("input", { type: "url", placeholder: "https://clientwebsite.com", required: true }), stype = h("select", {}, [["website", "Website (crawl)"], ["page", "Single page"], ["gsheet", "Google Sheet (public)"], ["gdoc", "Google Doc (public)"]].map(([v, l]) => h("option", { value: v }, l)));
@@ -156,8 +234,6 @@ async function knowledge(t) {
   const upload = h("input", { type: "file", accept: ".pdf,.docx,.txt,.md" });
   upload.addEventListener("change", async () => { const f = new FormData(); f.append("file", upload.files[0]); if (await act(() => api("/api/sources/upload", { method: "POST", form: f }), "File added")) tenantView(); });
   const nt = h("input", { placeholder: "Title, e.g. Refund policy" }), nx = h("textarea", { placeholder: "Paste any text the bot should know" });
-  const info = h("textarea", { style: "min-height:160px", class: "mono" }); info.value = JSON.stringify(kb.business_info || {}, null, 2);
-  const lastJob = jobs[0];
   wrap.append(
     h("div", { class: "card" }, h("h2", {}, "Sources"), h("label", { class: "inline" }, consent, h("span", {}, "I own this website or have the owner's permission to scrape it. The crawler also obeys robots.txt.")),
       sources.length ? h("table", {}, h("thead", {}, h("tr", {}, ["Source", "Status", "Chunks", ""].map((x) => h("th", {}, x)))), h("tbody", {}, sources.map((s) => h("tr", {}, h("td", {}, s.name || s.url, h("div", { class: "muted" }, s.type), s.last_error && h("div", { class: "muted" }, s.last_error)), h("td", {}, pill(s.status)), h("td", {}, s.chunks), h("td", {}, h("button", { class: "danger", onclick: async () => { if (confirm("Remove this source and its knowledge?")) { await act(() => api("/api/sources/" + s.id, { method: "DELETE" })); tenantView(); } } }, "Remove")))))) : h("p", { class: "muted" }, "Add the client's website to get started."),
@@ -167,6 +243,7 @@ async function knowledge(t) {
       lastJob && h("div", { style: "margin-top:.9rem" }, h("div", {}, pill(lastJob.status), " ", `${lastJob.pages_done}/${lastJob.pages_found || "?"} pages · +${lastJob.chunks_added} new · ${lastJob.chunks_reused} unchanged · ${lastJob.chunks_removed} removed · ${lastJob.faqs_generated} FAQ drafts`),
         running && h("progress", { max: Math.max(lastJob.pages_found, 1), value: lastJob.pages_done }),
         lastJob.errors.length ? h("ul", { class: "errors" }, lastJob.errors.slice(0, 8).map((e) => h("li", {}, e))) : null)),
+    previewCard,
     h("div", { class: "card" }, h("h2", {}, "Add knowledge manually"), h("label", {}, "Upload PDF, Word or text file"), upload, h("label", {}, "Or paste text"), nt, h("div", { style: "margin-top:.5rem" }, nx),
       h("p", {}, h("button", { onclick: async () => { if (await act(() => api("/api/kb/notes", { method: "POST", body: { title: nt.value, text: nx.value } }), "Added")) tenantView(); } }, "Add text"))),
     h("div", { class: "card" }, h("h2", {}, "Business details found"), h("p", { class: "muted" }, "Address, phone, hours and prices the bot answers from. Edit if the crawler got something wrong."), info,
@@ -177,18 +254,20 @@ async function knowledge(t) {
 
 // ------------------------------------------------------------------ FAQs
 async function faqs() {
+  const ro = isReviewer();
   const list = await api("/api/faqs");
   const drafts = list.filter((f) => f.status === "draft"), pub = list.filter((f) => f.status === "published");
   const q = h("input", { placeholder: "Question" }), a = h("textarea", { placeholder: "Answer" });
-  const row = (f) => { const qi = h("input", { value: f.question }), ai = h("textarea", {}); ai.value = f.answer;
+  const row = (f) => { const qi = h("input", { value: f.question, disabled: ro }), ai = h("textarea", { disabled: ro }); ai.value = f.answer;
     return h("div", { class: "card" }, h("div", { class: "row" }, pill(f.status), f.source_url && h("a", { href: f.source_url, target: "_blank", rel: "noopener" }, "source page")), qi, h("div", { style: "margin-top:.4rem" }, ai),
-      h("div", { class: "row", style: "margin-top:.5rem" }, h("button", { onclick: async () => { await act(() => api("/api/faqs/" + f.id, { method: "PATCH", body: { question: qi.value, answer: ai.value } }), "Saved"); } }, "Save"),
+      !ro && h("div", { class: "row", style: "margin-top:.5rem" }, h("button", { onclick: async () => { await act(() => api("/api/faqs/" + f.id, { method: "PATCH", body: { question: qi.value, answer: ai.value } }), "Saved"); } }, "Save"),
         f.status === "draft" ? h("button", { class: "primary", onclick: async () => { await act(() => api("/api/faqs/" + f.id, { method: "PATCH", body: { question: qi.value, answer: ai.value, status: "published" } }), "Published"); tenantView(); } }, "Publish")
           : h("button", { onclick: async () => { await act(() => api("/api/faqs/" + f.id, { method: "PATCH", body: { status: "draft" } }), "Unpublished"); tenantView(); } }, "Unpublish"),
         h("button", { class: "danger", onclick: async () => { await act(() => api("/api/faqs/" + f.id, { method: "DELETE" }), "Deleted"); tenantView(); } }, "Delete"))); };
   return h("div", {}, h("div", { class: "card" }, h("h2", {}, `Review (${drafts.length})`), h("p", { class: "muted" }, "Generated from the website. The bot only uses an FAQ after you publish it."),
-    drafts.length ? h("button", { class: "primary", onclick: async () => { await act(() => api("/api/faqs/publish-all", { method: "POST" }), "All published"); tenantView(); } }, "Publish all") : h("p", {}, "Nothing to review.")),
-    drafts.map(row), h("div", { class: "card" }, h("h2", {}, "Add a question"), q, h("div", { style: "margin-top:.4rem" }, a), h("p", {}, h("button", { class: "primary", onclick: async () => { if (await act(() => api("/api/faqs", { method: "POST", body: { question: q.value, answer: a.value } }), "Published")) tenantView(); } }, "Add and publish"))),
+    !ro && (drafts.length ? h("button", { class: "primary", onclick: async () => { await act(() => api("/api/faqs/publish-all", { method: "POST" }), "All published"); tenantView(); } }, "Publish all") : h("p", {}, "Nothing to review."))),
+    drafts.map(row),
+    !ro && h("div", { class: "card" }, h("h2", {}, "Add a question"), q, h("div", { style: "margin-top:.4rem" }, a), h("p", {}, h("button", { class: "primary", onclick: async () => { if (await act(() => api("/api/faqs", { method: "POST", body: { question: q.value, answer: a.value } }), "Published")) tenantView(); } }, "Add and publish"))),
     h("h2", {}, `Published (${pub.length})`), pub.map(row));
 }
 
@@ -201,34 +280,43 @@ async function conversations() {
   } }, h("td", {}, fmt(c.last_message_at)), h("td", {}, c.channel), h("td", {}, c.preview), h("td", {}, c.has_lead ? pill("ok") : ""))))) : h("p", { class: "muted" }, "No conversations yet.")), detail);
 }
 async function leads() {
+  const ro = isReviewer();
   const list = await api("/api/leads");
   const csv = h("button", { onclick: async () => { const r = await act(() => api("/api/leads.csv", { raw: true })); if (!r) return; const b = await r.blob(); const a = h("a", { href: URL.createObjectURL(b), download: "leads.csv" }); document.body.append(a); a.click(); a.remove(); } }, "Download CSV");
-  return h("div", { class: "card" }, h("div", { class: "row" }, h("h2", { class: "grow" }, `Leads (${list.length})`), csv),
+  return h("div", { class: "card" }, h("div", { class: "row" }, h("h2", { class: "grow" }, `Leads (${list.length})`), !ro && csv),
     list.length ? h("table", {}, h("thead", {}, h("tr", {}, ["When", "Name", "Phone", "Need", "Source", "Status"].map((x) => h("th", {}, x)))), h("tbody", {}, list.map((l) => {
-      const sel = h("select", {}, ["new", "contacted", "won", "lost"].map((s) => h("option", { value: s, selected: s === l.status }, s)));
-      sel.addEventListener("change", () => act(() => api("/api/leads/" + l.id, { method: "PATCH", body: { status: sel.value } }), "Updated"));
-      return h("tr", {}, h("td", {}, fmt(l.created_at)), h("td", {}, l.name, l.email && h("div", { class: "muted" }, l.email)), h("td", {}, l.phone), h("td", {}, l.need), h("td", {}, l.source), h("td", {}, sel)); }))) : h("p", { class: "muted" }, "Leads appear here when a customer shares their name and phone number."));
+      let statusCell;
+      if (ro) { statusCell = pill(l.status); }
+      else {
+        const sel = h("select", {}, ["new", "contacted", "won", "lost"].map((s) => h("option", { value: s, selected: s === l.status }, s)));
+        sel.addEventListener("change", () => act(() => api("/api/leads/" + l.id, { method: "PATCH", body: { status: sel.value } }), "Updated"));
+        statusCell = sel;
+      }
+      return h("tr", {}, h("td", {}, fmt(l.created_at)), h("td", {}, l.name, l.email && h("div", { class: "muted" }, l.email)), h("td", {}, l.phone), h("td", {}, l.need), h("td", {}, l.source), h("td", {}, statusCell)); }))) : h("p", { class: "muted" }, "Leads appear here when a customer shares their name and phone number."));
 }
 
 // ------------------------------------------------------------------ settings
 async function settings(t) {
+  const ro = isReviewer();
   const f = {}; const field = (key, label, el) => { f[key] = el; return h("div", {}, h("label", {}, label), el); };
-  const txt = (k, l, v, type = "text") => field(k, l, h("input", { type, value: v ?? "" }));
+  const txt = (k, l, v, type = "text") => field(k, l, h("input", { type, value: v ?? "", disabled: ro }));
   const days = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], hours = {};
-  const hoursEls = days.map((d) => { hours[d] = h("input", { value: (t.working_hours || {})[d] || "", placeholder: "06:00-22:00 or closed" }); return h("div", { class: "grow" }, h("label", {}, d.toUpperCase()), hours[d]); });
-  const typeSel = field("business_type", "Business type", h("select", {}, ["gym", "clinic", "coaching", "real_estate", "other"].map((x) => h("option", { value: x, selected: x === t.business_type }, x.replace("_", " ")))));
-  const chk = (k, l, v) => { f[k] = h("input", { type: "checkbox", checked: v }); return h("label", { class: "inline" }, f[k], h("span", {}, l)); };
-  const body = h("div", {}, h("div", { class: "card" }, h("h2", {}, "Bot"), txt("name", "Business name", t.name), typeSel, txt("bot_name", "Bot name", t.bot_name), field("greeting", "Greeting", h("textarea", {}, t.greeting)), txt("tone", "Tone", t.tone), txt("brand_color", "Brand colour (#rrggbb)", t.brand_color), txt("owner_email", "Email for lead alerts", t.owner_email, "email"), txt("allowed_domains", "Websites allowed to show the widget (comma-separated, blank = any)", (t.allowed_domains || []).join(", "))),
+  const hoursEls = days.map((d) => { hours[d] = h("input", { value: (t.working_hours || {})[d] || "", placeholder: "06:00-22:00 or closed", disabled: ro }); return h("div", { class: "grow" }, h("label", {}, d.toUpperCase()), hours[d]); });
+  const typeSel = field("business_type", "Business type", h("select", { disabled: ro }, ["gym", "clinic", "coaching", "real_estate", "other"].map((x) => h("option", { value: x, selected: x === t.business_type }, x.replace("_", " ")))));
+  const chk = (k, l, v) => { f[k] = h("input", { type: "checkbox", checked: v, disabled: ro }); return h("label", { class: "inline" }, f[k], h("span", {}, l)); };
+  const body = h("div", {}, h("div", { class: "card" }, h("h2", {}, "Bot"), txt("name", "Business name", t.name), typeSel, txt("bot_name", "Bot name", t.bot_name), field("greeting", "Greeting", h("textarea", { disabled: ro }, t.greeting)), txt("tone", "Tone", t.tone), txt("brand_color", "Brand colour (#rrggbb)", t.brand_color), !ro && txt("owner_email", "Email for lead alerts", t.owner_email, "email"), txt("allowed_domains", "Websites allowed to show the widget (comma-separated, blank = any)", (t.allowed_domains || []).join(", "))),
     h("div", { class: "card" }, h("h2", {}, "Working hours"), h("p", { class: "muted" }, "24-hour format. Use commas for split shifts: 06:00-11:00,16:00-21:00."), txt("timezone", "Timezone", t.timezone), h("div", { class: "row" }, hoursEls)),
-    h("div", { class: "card" }, h("h2", {}, "WhatsApp"), txt("whatsapp_phone_number_id", "Phone number ID (Meta dashboard)", t.whatsapp_phone_number_id), txt("whatsapp_token", t.has_whatsapp_token ? "Access token (saved — type to replace)" : "Access token", "", "password")),
+    !ro && h("div", { class: "card" }, h("h2", {}, "WhatsApp"), txt("whatsapp_phone_number_id", "Phone number ID (Meta dashboard)", t.whatsapp_phone_number_id), txt("whatsapp_token", t.has_whatsapp_token ? "Access token (saved — type to replace)" : "Access token", "", "password")),
     h("div", { class: "card" }, h("h2", {}, "Crawler"), txt("max_pages", "Max pages (1–100)", t.max_pages, "number"), txt("max_depth", "Max link depth (0–4)", t.max_depth, "number"), chk("crawl_pdfs", "Read linked PDFs (price lists, brochures)", t.crawl_pdfs), chk("auto_rescrape", "Re-scrape weekly", t.auto_rescrape), chk("use_playwright", "Use a headless browser for JavaScript sites (needs a bigger server)", t.use_playwright)));
-  const save = h("button", { class: "primary", onclick: async () => {
-    const wh = {}; days.forEach((d) => { if (hours[d].value.trim()) wh[d] = hours[d].value.trim(); });
-    const p = { name: f.name.value, business_type: f.business_type.value, bot_name: f.bot_name.value, greeting: f.greeting.value, tone: f.tone.value, brand_color: f.brand_color.value, owner_email: f.owner_email.value, timezone: f.timezone.value, working_hours: wh,
-      allowed_domains: f.allowed_domains.value.split(",").map((s) => s.trim()).filter(Boolean), whatsapp_phone_number_id: f.whatsapp_phone_number_id.value, max_pages: +f.max_pages.value, max_depth: +f.max_depth.value, crawl_pdfs: f.crawl_pdfs.checked, auto_rescrape: f.auto_rescrape.checked, use_playwright: f.use_playwright.checked };
-    if (f.whatsapp_token.value) p.whatsapp_token = f.whatsapp_token.value;
-    if (await act(() => api("/api/tenant", { method: "PATCH", body: p }), "Settings saved")) tenantView(); } }, "Save settings");
-  body.append(h("p", {}, save));
+  if (!ro) {
+    const save = h("button", { class: "primary", onclick: async () => {
+      const wh = {}; days.forEach((d) => { if (hours[d].value.trim()) wh[d] = hours[d].value.trim(); });
+      const p = { name: f.name.value, business_type: f.business_type.value, bot_name: f.bot_name.value, greeting: f.greeting.value, tone: f.tone.value, brand_color: f.brand_color.value, owner_email: f.owner_email.value, timezone: f.timezone.value, working_hours: wh,
+        allowed_domains: f.allowed_domains.value.split(",").map((s) => s.trim()).filter(Boolean), whatsapp_phone_number_id: f.whatsapp_phone_number_id.value, max_pages: +f.max_pages.value, max_depth: +f.max_depth.value, crawl_pdfs: f.crawl_pdfs.checked, auto_rescrape: f.auto_rescrape.checked, use_playwright: f.use_playwright.checked };
+      if (f.whatsapp_token.value) p.whatsapp_token = f.whatsapp_token.value;
+      if (await act(() => api("/api/tenant", { method: "PATCH", body: p }), "Settings saved")) tenantView(); } }, "Save settings");
+    body.append(h("p", {}, save));
+  }
   if (S.role === "super_admin") body.append(h("div", { class: "card" }, h("h2", {}, "API key"), h("p", { class: "muted" }, "Rotating breaks every website currently using the old key."), h("button", { class: "danger", onclick: async () => { if (confirm("Rotate the API key?")) { await act(() => api(`/api/admin/tenants/${t.id}/rotate-key`, { method: "POST" }), "Key rotated"); tenantView(); } } }, "Rotate key")));
   return body;
 }

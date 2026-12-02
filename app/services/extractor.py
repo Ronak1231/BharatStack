@@ -75,7 +75,8 @@ def _info_from_jsonld(items: list[dict]) -> dict:
     for d in items:
         types = " ".join(map(str, _as_list(d.get("@type"))))
         if not re.search(r"Business|Organization|Gym|Clinic|Dentist|Physician|Hospital|School|Place|RealEstate|"
-                         r"Store|HealthClub|Medical|Educational|SportsActivity", types, re.I):
+                         r"Store|HealthClub|Medical|Educational|SportsActivity|Restaurant|FoodEstablishment|Hotel|Cafe",
+                         types, re.I):
             continue
         info.setdefault("business_name", d.get("name"))
         addr = d.get("address")

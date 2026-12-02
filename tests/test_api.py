@@ -234,3 +234,22 @@ def test_whatsapp_verify_receive_reply_and_dedupe(client, db, llm, monkeypatch):
     assert "only read text" in sent[-1][2]
     conv_channel = db.scalar(select(Message.conversation_id))
     assert db.scalar(select(Lead.id)) is None
+
+
+def test_reviewer_role_read_only_and_redacted_key(client, db):
+    sa = login(client)
+    t = new_tenant(client, sa)
+    u = client.post("/api/admin/users", headers=sa, json={
+        "tenant_id": t["id"], "email": "judge@x.com", "password": "judgepass123", "role": "reviewer",
+    })
+    assert u.status_code == 201 and u.json()["role"] == "reviewer"
+    rev = login(client, "judge@x.com", "judgepass123")
+    info = client.get("/api/tenant", headers=rev).json()
+    assert info["api_key"] is None and info["api_key_redacted"] is True
+    assert client.get("/api/kb", headers=rev).status_code == 200
+    assert client.get("/api/kb/chunks", headers=rev).status_code == 200
+    assert client.get("/api/admin/tenants", headers=rev).status_code == 403
+    assert client.patch("/api/tenant", headers=rev, json={"bot_name": "Hacked"}).status_code == 403
+    assert client.post("/api/sources", headers=rev, json={"type": "page", "url": "https://fitzone.test/"}).status_code == 403
+    assert client.post("/api/crawl", headers=rev).status_code == 403
+    assert client.post("/api/faqs", headers=rev, json={"question": "Q?", "answer": "A."}).status_code == 403
