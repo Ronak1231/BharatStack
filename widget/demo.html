@@ -6,7 +6,8 @@
   <title>Tandoor &amp; Table — Pure Veg Dining &amp; Live BizBot Demo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.css">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -29,64 +30,146 @@
   </script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card-bg: rgba(30, 41, 59, 0.72);
+      --bg: #070b14;
+      --bg-elevated: #0f172a;
+      --card-bg: rgba(15, 23, 42, 0.72);
       --card-border: rgba(148, 163, 184, 0.16);
-      --accent: #d97706;
-      --accent-hover: #b45309;
+      --amber: #f59e0b;
+      --amber-light: #fbbf24;
+      --amber-glow: rgba(245, 158, 11, 0.18);
+      --sky: #38bdf8;
+      --emerald: #34d399;
       --text: #f8fafc;
       --text-muted: #94a3b8;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top right, #1e293b, var(--bg));
+    html, body {
+      background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
-      padding: 20px 20px 80px;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
       line-height: 1.6;
+      overflow-x: hidden;
     }
+    body {
+      min-height: 100vh;
+      padding: 20px 20px 100px;
+      position: relative;
+    }
+
+    /* Ambient Aurora + Thinking Orbs Backdrop */
+    .aurora-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 80% 55% at 50% -10%, rgba(217, 119, 6, 0.18), transparent 65%),
+        radial-gradient(ellipse 60% 45% at 85% 25%, rgba(79, 70, 229, 0.14), transparent 60%),
+        radial-gradient(ellipse 50% 45% at 15% 75%, rgba(16, 185, 129, 0.08), transparent 60%);
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(70px);
+      opacity: 0.45;
+      will-change: transform;
+    }
+    .orb-1 {
+      width: 420px; height: 420px;
+      top: -120px; left: -80px;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.45), rgba(217, 119, 6, 0));
+      animation: orb-drift-1 16s ease-in-out infinite alternate;
+    }
+    .orb-2 {
+      width: 360px; height: 360px;
+      top: 18%; right: -90px;
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.4), rgba(79, 70, 229, 0));
+      animation: orb-drift-2 20s ease-in-out infinite alternate;
+    }
+    .orb-3 {
+      width: 300px; height: 300px;
+      bottom: 8%; left: 30%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.25), rgba(56, 189, 248, 0));
+      animation: orb-drift-1 22s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes orb-drift-1 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(60px, 45px, 0) scale(1.12); }
+    }
+    @keyframes orb-drift-2 {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-55px, 60px, 0) scale(0.92); }
+    }
+
+    /* Subtle dot grid overlay */
+    .grid-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 25%, #000 35%, transparent 100%);
+    }
+
+    .page-layer {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Top Sticky Demo Bar */
     .demo-bar {
-      max-width: 980px;
-      margin: 0 auto 28px;
-      background: rgba(15, 23, 42, 0.85);
+      max-width: 1040px;
+      margin: 0 auto 32px;
+      background: rgba(15, 23, 42, 0.78);
       border: 1px solid rgba(251, 191, 36, 0.28);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 12px 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 10px;
       justify-content: space-between;
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     }
     .demo-bar-left {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       gap: 10px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
     }
     .demo-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       background: rgba(251, 191, 36, 0.12);
-      color: #fbbf24;
-      border: 1px solid rgba(251, 191, 36, 0.28);
-      padding: 4px 10px;
+      color: var(--amber-light);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      padding: 5px 12px;
       border-radius: 99px;
       font-weight: 600;
       font-size: 0.8rem;
     }
     .dot {
-      width: 8px;
-      height: 8px;
+      width: 8px; height: 8px;
       border-radius: 50%;
-      background: #f59e0b;
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
       display: inline-block;
+      animation: pulse-dot 2s infinite;
     }
-    .dot.ok { background: #22c55e; }
+    .dot.ok {
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+    }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.82); }
+    }
     .demo-bar-form {
       display: flex;
       flex-wrap: wrap;
@@ -94,76 +177,228 @@
       gap: 8px;
     }
     .demo-bar input {
+      background: rgba(7, 11, 20, 0.85);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 0.82rem;
+      width: 230px;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .demo-bar input:focus {
+      outline: none;
+      border-color: var(--amber-light);
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.16);
+    }
+    .demo-bar button, .demo-link {
       background: rgba(30, 41, 59, 0.9);
       border: 1px solid var(--card-border);
       color: var(--text);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.84rem;
-      width: 240px;
-      font-family: ui-monospace, Menlo, Consolas, monospace;
-    }
-    .demo-bar button, .demo-link {
-      background: rgba(51, 65, 85, 0.8);
-      border: 1px solid var(--card-border);
-      color: var(--text);
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.84rem;
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 0.83rem;
       font-weight: 500;
       cursor: pointer;
       text-decoration: none;
-      transition: all 0.18s ease;
+      transition: all 0.2s ease;
     }
     .demo-bar button:hover, .demo-link:hover {
-      border-color: #fbbf24;
-      color: #fbbf24;
-    }
-    .container {
-      max-width: 980px;
-      margin: 0 auto;
-    }
-    header {
-      text-align: center;
-      margin-bottom: 36px;
-    }
-    h1 {
-      font-family: 'Cormorant Garamond', serif;
-      font-size: clamp(2.3rem, 5vw, 3.2rem);
-      font-weight: 700;
-      color: #fbbf24;
-      letter-spacing: -0.02em;
-      margin-bottom: 8px;
-    }
-    .subtitle {
-      color: var(--text-muted);
-      font-size: 1.05rem;
-    }
-    .badge {
-      display: inline-block;
-      background: rgba(217, 119, 6, 0.15);
-      color: #fbbf24;
-      border: 1px solid rgba(217, 119, 6, 0.3);
-      padding: 4px 12px;
-      border-radius: 99px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      margin-bottom: 12px;
+      border-color: var(--amber-light);
+      color: var(--amber-light);
+      transform: translateY(-1px);
     }
 
-    .section-title {
-      font-size: 1.2rem;
-      font-weight: 600;
-      margin: 32px 0 14px;
-      display: flex;
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    /* Hero Section */
+    .hero {
+      text-align: center;
+      padding: 24px 12px 34px;
+      position: relative;
+    }
+    .shimmer-badge {
+      display: inline-flex;
       align-items: center;
       gap: 8px;
+      padding: 6px 16px;
+      border-radius: 99px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--amber-light);
+      background: linear-gradient(110deg, rgba(217, 119, 6, 0.14) 35%, rgba(251, 191, 36, 0.34) 50%, rgba(217, 119, 6, 0.14) 65%);
+      background-size: 250% 100%;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      margin-bottom: 16px;
+      animation: badge-shimmer 4s linear infinite;
     }
+    @keyframes badge-shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .hero h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.8rem, 6.8vw, 4.6rem);
+      font-weight: 700;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #fffbeb 0%, #fbbf24 48%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 12px;
+    }
+    .hero h1 .word {
+      display: inline-block;
+      will-change: transform, opacity, filter;
+    }
+    .hero-sub {
+      color: var(--text-muted);
+      font-size: clamp(1rem, 2vw, 1.18rem);
+      max-width: 680px;
+      margin: 0 auto 24px;
+    }
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+    .cta-primary {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #0f172a;
+      border: 0;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 8px 26px rgba(245, 158, 11, 0.32);
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease;
+    }
+    .cta-primary:hover {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 12px 34px rgba(245, 158, 11, 0.45);
+    }
+    .cta-ghost {
+      background: rgba(30, 41, 59, 0.65);
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      padding: 12px 20px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.94rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      backdrop-filter: blur(10px);
+      transition: all 0.2s ease;
+    }
+    .cta-ghost:hover {
+      border-color: var(--amber-light);
+      color: var(--amber-light);
+      transform: translateY(-2px);
+    }
+
+    /* Animated Stats Strip */
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+    .stat-tile {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+    }
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.2rem;
+      font-weight: 700;
+      color: var(--amber-light);
+      line-height: 1.1;
+    }
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Infinite Marquee Strip (React Bits style) */
+    .marquee-wrap {
+      overflow: hidden;
+      margin: 18px 0 36px;
+      padding: 10px 0;
+      mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+      -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+    }
+    .marquee-track {
+      display: flex;
+      gap: 14px;
+      width: max-content;
+      animation: marquee-scroll 30s linear infinite;
+    }
+    .marquee-wrap:hover .marquee-track {
+      animation-play-state: paused;
+    }
+    .marquee-chip {
+      background: rgba(30, 41, 59, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 99px;
+      padding: 7px 16px;
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    @keyframes marquee-scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Section Headings */
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 38px 0 16px;
+    }
+    .section-title {
+      font-size: 1.28rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .section-hint {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* One-Click Triggers */
     .quick-actions {
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 32px;
+      margin-bottom: 12px;
     }
     .action-btn {
       background: var(--card-bg);
@@ -171,65 +406,94 @@
       color: var(--text);
       padding: 11px 16px;
       border-radius: 12px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 500;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      transition: all 0.2s ease;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), border-color 0.2s, color 0.2s, box-shadow 0.2s;
       backdrop-filter: blur(10px);
     }
     .action-btn:hover {
-      background: rgba(51, 65, 85, 0.85);
-      border-color: #fbbf24;
-      color: #fbbf24;
-      transform: translateY(-2px);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      background: rgba(51, 65, 85, 0.88);
+      border-color: var(--amber-light);
+      color: var(--amber-light);
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
     }
 
+    /* React-Bits Spotlight Cards */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 18px;
-      margin-bottom: 32px;
+      margin-bottom: 24px;
     }
-    .card {
+    .spotlight-card {
+      position: relative;
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      border-radius: 16px;
-      padding: 22px;
-      backdrop-filter: blur(12px);
+      border-radius: 18px;
+      padding: 24px;
+      backdrop-filter: blur(14px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: transform 0.2s ease;
+      overflow: hidden;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease;
     }
-    .card:hover {
-      transform: translateY(-3px);
-      border-color: rgba(251, 191, 36, 0.4);
+    .spotlight-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(251, 191, 36, 0.14), transparent 55%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
     }
-    .card h3 {
-      font-size: 1.25rem;
-      margin-bottom: 6px;
-      color: #f1f5f9;
+    .spotlight-card:hover::before {
+      opacity: 1;
     }
-    .card .price {
-      font-size: 1.15rem;
+    .spotlight-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(251, 191, 36, 0.45);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.4);
+    }
+    .dish-tag {
+      display: inline-block;
+      font-size: 0.75rem;
       font-weight: 600;
-      color: #38bdf8;
+      color: var(--emerald);
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.28);
+      padding: 3px 9px;
+      border-radius: 99px;
       margin-bottom: 10px;
     }
-    .card p {
+    .spotlight-card h3 {
+      font-size: 1.28rem;
+      margin-bottom: 4px;
+      color: #f8fafc;
+    }
+    .spotlight-card .price {
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: var(--sky);
+      margin-bottom: 10px;
+    }
+    .spotlight-card p {
       color: var(--text-muted);
       font-size: 0.9rem;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
       flex-grow: 1;
     }
     .card-btn {
+      position: relative;
+      z-index: 1;
       background: rgba(251, 191, 36, 0.1);
-      border: 1px solid rgba(251, 191, 36, 0.3);
-      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      color: var(--amber-light);
       padding: 10px 14px;
       border-radius: 10px;
       font-size: 0.88rem;
@@ -240,17 +504,41 @@
       text-align: center;
     }
     .card-btn:hover {
-      background: #fbbf24;
+      background: var(--amber-light);
       color: #0f172a;
+    }
+
+    /* Filter Tabs & Tables */
+    .filter-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .tab-btn {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--card-border);
+      color: var(--text-muted);
+      padding: 6px 13px;
+      border-radius: 99px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: rgba(251, 191, 36, 0.14);
+      border-color: rgba(251, 191, 36, 0.45);
+      color: var(--amber-light);
     }
 
     .panel-box {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 20px 22px;
       margin-bottom: 24px;
       overflow-x: auto;
+      backdrop-filter: blur(12px);
     }
     table {
       width: 100%;
@@ -259,170 +547,331 @@
     }
     th, td {
       text-align: left;
-      padding: 10px 12px;
+      padding: 11px 12px;
       border-bottom: 1px solid var(--card-border);
     }
     th {
-      color: #fbbf24;
+      color: var(--amber-light);
       font-weight: 600;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
+    }
+    tbody tr {
+      transition: background 0.15s ease;
+    }
+    tbody tr:hover {
+      background: rgba(51, 65, 85, 0.32);
     }
     td { color: #e2e8f0; }
 
     .info-box {
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      border-radius: 14px;
-      padding: 20px;
-      font-size: 0.9rem;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 16px;
+      padding: 22px;
+      font-size: 0.92rem;
       color: var(--text-muted);
+      backdrop-filter: blur(10px);
     }
     .info-box code {
-      background: rgba(0, 0, 0, 0.4);
-      color: #38bdf8;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-family: monospace;
+      background: rgba(0, 0, 0, 0.45);
+      color: var(--sky);
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .orb, .dot, .shimmer-badge, .marquee-track { animation: none !important; }
+      .spotlight-card, .action-btn, .cta-primary, .cta-ghost { transition: none !important; }
     }
   </style>
 </head>
 <body>
-
-  <div class="demo-bar" role="region" aria-label="Demo controls">
-    <div class="demo-bar-left">
-      <span class="demo-pill"><span id="api-dot" class="dot"></span> <span id="api-status">Connecting to BizBot API…</span></span>
-      <span id="tenant-label" style="color: var(--text-muted);"></span>
-    </div>
-    <form class="demo-bar-form" id="key-form">
-      <input id="key-input" type="text" placeholder="Paste any Tenant API key (tk_…)" aria-label="Tenant API Key">
-      <button type="submit">Load Bot</button>
-      <a class="demo-link" href="/dashboard/">Admin Dashboard →</a>
-    </form>
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
   </div>
+  <div class="grid-overlay" aria-hidden="true"></div>
 
-  <main class="container">
-    <header>
-      <div class="badge">Live Sample Business Site · Embed &amp; Crawl Ready</div>
-      <h1>Tandoor &amp; Table</h1>
-      <p class="subtitle">Pure Vegetarian North Indian Dining, Jain Kitchen &amp; Banquet Halls · Open Daily 11:30 AM – 11:30 PM</p>
-    </header>
-
-    <div class="section-title">
-      ⚡ One-Click Chatbot Triggers (Test Widget Directly)
-    </div>
-    <div class="quick-actions">
-      <button class="action-btn" onclick="window.BizBot && window.BizBot.ask('What do you recommend for dinner?')">
-        🍲 Chef's Recommendations
-      </button>
-      <button class="action-btn" onclick="window.BizBot && window.BizBot.ask('What are the prices for Paneer Butter Masala, Butter Naan, and Royal Thali?')">
-        💰 Menu &amp; Dish Prices
-      </button>
-      <button class="action-btn" onclick="window.BizBot && window.BizBot.ask('Where are your branches located and what are their phone numbers?')">
-        📍 Branches &amp; Contacts
-      </button>
-      <button class="action-btn" onclick="window.BizBot && window.BizBot.ask('Do you serve Jain food without onion and garlic?')">
-        🌿 Jain &amp; Dietary Options
-      </button>
-      <button class="action-btn" onclick="window.BizBot && window.BizBot.ask('What is the capacity and package cost for your banquet halls?')">
-        🏢 Banquet Hall Inquiry
-      </button>
-      <button class="action-btn" onclick="window.BizBot && window.BizBot.ask('क्या आप जैन खाना (बिना प्याज लहसुन) परोसते हैं?')">
-        🇮🇳 Test in Hindi
-      </button>
+  <div class="page-layer">
+    <div class="demo-bar" role="region" aria-label="Demo controls">
+      <div class="demo-bar-left">
+        <span class="demo-pill"><span id="api-dot" class="dot"></span> <span id="api-status">Connecting to BizBot API…</span></span>
+        <span id="tenant-label" style="color: var(--text-muted);"></span>
+      </div>
+      <form class="demo-bar-form" id="key-form">
+        <input id="key-input" type="text" placeholder="Paste Tenant API key (tk_…)" aria-label="Tenant API Key">
+        <button type="submit">Load Bot</button>
+        <a class="demo-link" href="/dashboard/">Admin Dashboard →</a>
+      </form>
     </div>
 
-    <div class="section-title">
-      🍽️ Featured Dishes
-    </div>
-    <div class="grid">
-      <div class="card">
-        <div>
-          <h3>Paneer Butter Masala</h3>
-          <div class="price">₹220</div>
-          <p>Slow-simmered rich tomato and cashew gravy with tender cottage cheese cubes. 100% Pure Veg; available in Jain preparation on request.</p>
+    <main class="container">
+      <section class="hero">
+        <div class="shimmer-badge">✨ Live BizBot Integration · Embed &amp; Crawl Ready</div>
+        <h1 class="hero-title">Tandoor &amp; Table</h1>
+        <p class="hero-sub">
+          Fine Pure Vegetarian North Indian Dining, Dedicated Jain Kitchen &amp; Banquet Halls Across 5 Pune Branches · Open Daily 11:30 AM – 11:30 PM
+        </p>
+        <div class="hero-cta-row">
+          <button class="cta-primary" onclick="window.BizBot && window.BizBot.ask('What do you recommend for dinner tonight and what are the prices?')">
+            💬 Ask Our AI Concierge
+          </button>
+          <button class="cta-ghost" onclick="window.BizBot && window.BizBot.ask('I want to book a table or banquet hall — please take my details.')">
+            📞 Book Table / Capture Lead
+          </button>
         </div>
-        <button class="card-btn" onclick="window.BizBot && window.BizBot.ask('Tell me about Paneer Butter Masala and if it can be prepared Jain.')">
-          Ask AI About This Dish →
+
+        <div class="stats-strip">
+          <div class="stat-tile reveal">
+            <div class="stat-num" data-count="5">5</div>
+            <div class="stat-label">Pune Branches</div>
+          </div>
+          <div class="stat-tile reveal">
+            <div class="stat-num" data-count="100" data-suffix="%">100%</div>
+            <div class="stat-label">Pure Veg &amp; Jain Safe</div>
+          </div>
+          <div class="stat-tile reveal">
+            <div class="stat-num" data-count="200">200</div>
+            <div class="stat-label">Max Banquet Capacity</div>
+          </div>
+          <div class="stat-tile reveal">
+            <div class="stat-num">EN · HI · MR</div>
+            <div class="stat-label">Multilingual AI Support</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="marquee-wrap" aria-hidden="true">
+        <div class="marquee-track">
+          <span class="marquee-chip">🍲 Paneer Butter Masala ₹220</span>
+          <span class="marquee-chip">🌿 100% Dedicated Jain Kitchen</span>
+          <span class="marquee-chip">📍 FC Road · Kothrud · Baner · Viman Nagar · Wakad</span>
+          <span class="marquee-chip">🏢 Silver &amp; Gold Banquet Packages</span>
+          <span class="marquee-chip">🇮🇳 Hindi, English &amp; Marathi Grounded RAG</span>
+          <span class="marquee-chip">⚡ Powered by BizBot + Gemini + Neon pgvector</span>
+          <span class="marquee-chip">🍲 Paneer Butter Masala ₹220</span>
+          <span class="marquee-chip">🌿 100% Dedicated Jain Kitchen</span>
+          <span class="marquee-chip">📍 FC Road · Kothrud · Baner · Viman Nagar · Wakad</span>
+          <span class="marquee-chip">🏢 Silver &amp; Gold Banquet Packages</span>
+          <span class="marquee-chip">🇮🇳 Hindi, English &amp; Marathi Grounded RAG</span>
+          <span class="marquee-chip">⚡ Powered by BizBot + Gemini + Neon pgvector</span>
+        </div>
+      </div>
+
+      <div class="section-head reveal">
+        <div class="section-title">⚡ One-Click Chatbot Triggers</div>
+        <span class="section-hint">Calls <code>window.BizBot.ask(...)</code> directly</span>
+      </div>
+      <div class="quick-actions reveal">
+        <button class="action-btn" onclick="window.BizBot && window.BizBot.ask('What do you recommend for dinner?')">
+          🍲 Chef's Recommendations
+        </button>
+        <button class="action-btn" onclick="window.BizBot && window.BizBot.ask('What are the prices for Paneer Butter Masala, Butter Naan, and Royal Thali?')">
+          💰 Menu &amp; Dish Prices
+        </button>
+        <button class="action-btn" onclick="window.BizBot && window.BizBot.ask('Where are your 5 branches in Pune located and what are their phone numbers?')">
+          📍 Pune Branches &amp; Contacts
+        </button>
+        <button class="action-btn" onclick="window.BizBot && window.BizBot.ask('Do you serve Jain food without onion and garlic?')">
+          🌿 Jain &amp; Dietary Options
+        </button>
+        <button class="action-btn" onclick="window.BizBot && window.BizBot.ask('What is the capacity and package cost for your banquet halls?')">
+          🏢 Banquet Hall Inquiry
+        </button>
+        <button class="action-btn" onclick="window.BizBot && window.BizBot.ask('क्या आप जैन खाना (बिना प्याज लहसुन) परोसते हैं?')">
+          🇮🇳 Test in Hindi
         </button>
       </div>
 
-      <div class="card">
-        <div>
-          <h3>Butter Naan</h3>
-          <div class="price">₹45</div>
-          <p>Traditional clay tandoor-fired leavened bread brushed generously with pure Amul butter. Pairs best with Dal Makhani and Paneer curries.</p>
+      <div class="section-head reveal">
+        <div class="section-title">🍽️ Signature Dishes</div>
+        <span class="section-hint">Hover for interactive spotlight</span>
+      </div>
+      <div class="grid">
+        <div class="spotlight-card reveal">
+          <div>
+            <span class="dish-tag">Chef's Bestseller · Jain Option</span>
+            <h3>Paneer Butter Masala</h3>
+            <div class="price">₹220</div>
+            <p>Slow-simmered rich tomato and cashew gravy with tender cottage cheese cubes. 100% Pure Veg; available in dedicated Jain preparation on request.</p>
+          </div>
+          <button class="card-btn" onclick="window.BizBot && window.BizBot.ask('Tell me about Paneer Butter Masala and if it can be prepared Jain.')">
+            Ask AI About This Dish →
+          </button>
         </div>
-        <button class="card-btn" onclick="window.BizBot && window.BizBot.ask('What is the price of Butter Naan and what curries pair best with it?')">
-          Ask Pairing Suggestion →
-        </button>
-      </div>
 
-      <div class="card">
-        <div>
-          <h3>The Royal Thali</h3>
-          <div class="price">₹350 – ₹450</div>
-          <p>A grand banquet on one platter: 3 specialty curries, Dal Makhani, assorted tandoori breads, jeera rice, papad, raita, and hot gulab jamun.</p>
+        <div class="spotlight-card reveal">
+          <div>
+            <span class="dish-tag">Clay Tandoor Classic</span>
+            <h3>Butter Naan</h3>
+            <div class="price">₹45</div>
+            <p>Traditional clay tandoor-fired leavened bread brushed generously with pure Amul butter. Pairs best with Dal Makhani and Paneer curries.</p>
+          </div>
+          <button class="card-btn" onclick="window.BizBot && window.BizBot.ask('What is the price of Butter Naan and what curries pair best with it?')">
+            Ask Pairing Suggestion →
+          </button>
         </div>
-        <button class="card-btn" onclick="window.BizBot && window.BizBot.ask('What items are included in The Royal Thali platter?')">
-          Ask What's Included →
-        </button>
-      </div>
-    </div>
 
-    <section aria-labelledby="menu-heading">
-      <div class="section-title" id="menu-heading">📋 Full Menu &amp; Banquet Packages</div>
-      <div class="panel-box">
-        <table>
-          <thead>
-            <tr><th>Item / Package</th><th>Details</th><th>Price</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>Paneer Butter Masala</td><td>Rich tomato-cashew gravy, Jain option available</td><td>₹220</td></tr>
-            <tr><td>Dal Makhani</td><td>24-hour slow-cooked black lentils with cream</td><td>₹195</td></tr>
-            <tr><td>Subz Dum Biryani</td><td>Aromatic basmati rice with vegetables, served with raita</td><td>₹240</td></tr>
-            <tr><td>Butter Naan / Garlic Naan</td><td>Clay tandoor flatbread</td><td>₹45 / ₹65</td></tr>
-            <tr><td>The Royal Thali</td><td>3 curries, Dal Makhani, breads, rice, dessert (Jain Thali ₹350)</td><td>₹350 – ₹450</td></tr>
-            <tr><td>Banquet Hall — Silver Package</td><td>Capacity 40–80 guests, 2 starters, 3 mains, breads, dessert</td><td>₹499 per plate</td></tr>
-            <tr><td>Banquet Hall — Gold Package</td><td>Capacity 80–200 guests, 4 starters, 4 mains, live chaat, dessert</td><td>₹699 per plate</td></tr>
-          </tbody>
-        </table>
+        <div class="spotlight-card reveal">
+          <div>
+            <span class="dish-tag">Royal Platter · Jain Thali ₹350</span>
+            <h3>The Royal Thali</h3>
+            <div class="price">₹350 – ₹450</div>
+            <p>A grand banquet on one platter: 3 specialty curries, Dal Makhani, assorted tandoori breads, jeera rice, papad, raita, and hot gulab jamun.</p>
+          </div>
+          <button class="card-btn" onclick="window.BizBot && window.BizBot.ask('What items are included in The Royal Thali platter?')">
+            Ask What's Included →
+          </button>
+        </div>
       </div>
-    </section>
 
-    <section aria-labelledby="branches-heading">
-      <div class="section-title" id="branches-heading">📍 Branches, Timings &amp; Jain Kitchen Policy</div>
-      <div class="panel-box">
-        <table>
-          <thead>
-            <tr><th>Branch</th><th>Address</th><th>Phone</th><th>Timings</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>FC Road (Flagship)</td><td>14 FC Road, Shivajinagar, Pune 411004</td><td>+91 20 2555 0101</td><td>11:30 AM – 11:30 PM</td></tr>
-            <tr><td>Kothrud</td><td>Near Karve Statue, Kothrud, Pune 411038</td><td>+91 20 2555 0102</td><td>11:30 AM – 11:30 PM</td></tr>
-            <tr><td>Baner</td><td>High Street, Baner Road, Pune 411045</td><td>+91 20 2555 0103</td><td>11:30 AM – 11:30 PM</td></tr>
-            <tr><td>Viman Nagar</td><td>Phoenix Marketcity Annex, Pune 411014</td><td>+91 20 2555 0104</td><td>11:30 AM – 11:30 PM</td></tr>
-            <tr><td>Wakad</td><td>Datta Mandir Road, Wakad, Pune 411057</td><td>+91 20 2555 0105</td><td>11:30 AM – 11:30 PM</td></tr>
-          </tbody>
-        </table>
-        <p style="margin-top: 14px; color: var(--text-muted); font-size: 0.92rem;">
-          <strong>100% Pure Vegetarian &amp; Jain Friendly:</strong> Dedicated separate utensils and cooking area for Jain dishes prepared strictly without onion, garlic, or root vegetables. Parking and wheelchair access available at all 5 branches.
+      <section aria-labelledby="menu-heading" class="reveal">
+        <div class="section-head">
+          <div class="section-title" id="menu-heading">📋 Full Menu &amp; Banquet Packages</div>
+          <div class="filter-tabs" role="tablist" aria-label="Menu category filter">
+            <button class="tab-btn active" data-cat="all" type="button">All</button>
+            <button class="tab-btn" data-cat="mains" type="button">Curries &amp; Mains</button>
+            <button class="tab-btn" data-cat="breads" type="button">Breads &amp; Rice</button>
+            <button class="tab-btn" data-cat="banquet" type="button">Banquets</button>
+          </div>
+        </div>
+        <div class="panel-box">
+          <table>
+            <thead>
+              <tr><th>Item / Package</th><th>Details</th><th>Price</th></tr>
+            </thead>
+            <tbody id="menu-rows">
+              <tr data-cat="mains"><td>Paneer Butter Masala</td><td>Rich tomato-cashew gravy, Jain option available</td><td>₹220</td></tr>
+              <tr data-cat="mains"><td>Dal Makhani</td><td>24-hour slow-cooked black lentils with cream</td><td>₹195</td></tr>
+              <tr data-cat="breads"><td>Subz Dum Biryani</td><td>Aromatic basmati rice with vegetables, served with raita</td><td>₹240</td></tr>
+              <tr data-cat="breads"><td>Butter Naan / Garlic Naan</td><td>Clay tandoor flatbread</td><td>₹45 / ₹65</td></tr>
+              <tr data-cat="mains"><td>The Royal Thali</td><td>3 curries, Dal Makhani, breads, rice, dessert (Jain Thali ₹350)</td><td>₹350 – ₹450</td></tr>
+              <tr data-cat="banquet"><td>Banquet Hall — Silver Package</td><td>Capacity 40–80 guests, 2 starters, 3 mains, breads, dessert</td><td>₹499 per plate</td></tr>
+              <tr data-cat="banquet"><td>Banquet Hall — Gold Package</td><td>Capacity 80–200 guests, 4 starters, 4 mains, live chaat, dessert</td><td>₹699 per plate</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section aria-labelledby="branches-heading" class="reveal">
+        <div class="section-head">
+          <div class="section-title" id="branches-heading">📍 Pune Branches, Timings &amp; Jain Kitchen Policy</div>
+        </div>
+        <div class="panel-box">
+          <table>
+            <thead>
+              <tr><th>Branch</th><th>Address</th><th>Phone</th><th>Timings</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>FC Road (Flagship)</td><td>14 FC Road, Shivajinagar, Pune 411004</td><td>+91 20 2555 0101</td><td>11:30 AM – 11:30 PM</td></tr>
+              <tr><td>Kothrud</td><td>Near Karve Statue, Kothrud, Pune 411038</td><td>+91 20 2555 0102</td><td>11:30 AM – 11:30 PM</td></tr>
+              <tr><td>Baner</td><td>High Street, Baner Road, Pune 411045</td><td>+91 20 2555 0103</td><td>11:30 AM – 11:30 PM</td></tr>
+              <tr><td>Viman Nagar</td><td>Phoenix Marketcity Annex, Pune 411014</td><td>+91 20 2555 0104</td><td>11:30 AM – 11:30 PM</td></tr>
+              <tr><td>Wakad</td><td>Datta Mandir Road, Wakad, Pune 411057</td><td>+91 20 2555 0105</td><td>11:30 AM – 11:30 PM</td></tr>
+            </tbody>
+          </table>
+          <p style="margin-top: 14px; color: var(--text-muted); font-size: 0.92rem;">
+            <strong>100% Pure Vegetarian &amp; Jain Friendly:</strong> Dedicated separate utensils and cooking area for Jain dishes prepared strictly without onion, garlic, or root vegetables. Parking and wheelchair access available at all 5 branches.
+          </p>
+        </div>
+      </section>
+
+      <div class="info-box reveal">
+        <strong>💡 How This Demo Works:</strong>
+        <p style="margin-top: 6px;">
+          Any button on this page calls <code>window.BizBot.ask("Your Question")</code> to open the Shadow DOM widget and send a grounded query.
+          You can also paste this page's URL inside <strong>Dashboard → Knowledge</strong> to test BizBot's live crawler, table extractor, and auto-FAQ generator.
         </p>
       </div>
-    </section>
+    </main>
+  </div>
 
-    <div class="info-box">
-      <strong>💡 How This Demo Works:</strong>
-      <p style="margin-top: 6px;">
-        Any button on this page calls <code>window.BizBot.ask("Your Question")</code> to open the Shadow DOM widget and send a grounded query.
-        You can also paste this page's URL inside <strong>Dashboard → Knowledge</strong> to test BizBot's live crawler, table extractor, and auto-FAQ generator.
-      </p>
-    </div>
-  </main>
+  <!-- GSAP + ScrollTrigger + Lenis Smooth Scroll (respects prefers-reduced-motion) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js"></script>
+  <script type="module">
+    import Lenis from "https://cdn.jsdelivr.net/npm/lenis@1.3.11/dist/lenis.mjs";
 
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reducedMotion) {
+      const lenis = new Lenis({ smoothWheel: true, lerp: 0.1 });
+      if (window.gsap && window.ScrollTrigger) {
+        gsap.registerPlugin(ScrollTrigger);
+        lenis.on("scroll", ScrollTrigger.update);
+        gsap.ticker.add((time) => lenis.raf(time * 1000));
+        gsap.ticker.lagSmoothing(0);
+      } else {
+        function raf(t) { lenis.raf(t); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+      }
+    }
+
+    if (!reducedMotion && window.gsap) {
+      // Hero entrance timeline
+      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      tl.from(".shimmer-badge", { y: 14, opacity: 0, duration: 0.45 })
+        .from(".hero-title", { y: 24, opacity: 0, filter: "blur(8px)", duration: 0.65, clearProps: "filter" }, "-=0.25")
+        .from(".hero-sub", { y: 16, opacity: 0, duration: 0.5 }, "-=0.35")
+        .from(".hero-cta-row > *", { y: 14, opacity: 0, duration: 0.45, stagger: 0.1, clearProps: "transform" }, "-=0.3");
+
+      // Scroll-triggered reveals
+      gsap.utils.toArray(".reveal").forEach((el) => {
+        gsap.from(el, {
+          y: 22,
+          opacity: 0,
+          duration: 0.55,
+          ease: "power2.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: { trigger: el, start: "top 88%", once: true }
+        });
+      });
+
+      // Count-up stats
+      document.querySelectorAll(".stat-num[data-count]").forEach((el) => {
+        const target = Number(el.dataset.count);
+        const suffix = el.dataset.suffix || "";
+        const obj = { val: 0 };
+        gsap.to(obj, {
+          val: target,
+          duration: 1.2,
+          ease: "power2.out",
+          scrollTrigger: { trigger: el, start: "top 90%", once: true },
+          onUpdate: () => { el.textContent = Math.round(obj.val) + suffix; }
+        });
+      });
+    }
+  </script>
+
+  <!-- Spotlight card tracking + Menu category filter + BizBot loader -->
   <script>
     (function () {
+      // React-Bits style mouse spotlight on cards
+      document.querySelectorAll(".spotlight-card").forEach(function (card) {
+        card.addEventListener("pointermove", function (e) {
+          var rect = card.getBoundingClientRect();
+          card.style.setProperty("--mx", (e.clientX - rect.left) + "px");
+          card.style.setProperty("--my", (e.clientY - rect.top) + "px");
+        });
+      });
+
+      // Interactive menu category filter
+      var rows = document.querySelectorAll("#menu-rows tr");
+      document.querySelectorAll(".tab-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          var cat = btn.getAttribute("data-cat");
+          rows.forEach(function (r) {
+            r.style.display = (cat === "all" || r.getAttribute("data-cat") === cat) ? "" : "none";
+          });
+        });
+      });
+
+      // BizBot widget loader
       var params = new URLSearchParams(location.search);
       var isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1";
       var defaultApi = isLocal ? location.origin : "https://bharatstack-932p.onrender.com";
