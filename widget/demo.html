@@ -781,10 +781,12 @@
       </section>
 
       <div class="info-box reveal">
-        <strong>💡 How This Demo Works:</strong>
+        <strong>💡 How This Demo &amp; Hackathon Reviewer Access Work:</strong>
         <p style="margin-top: 6px;">
           Any button on this page calls <code>window.BizBot.ask("Your Question")</code> to open the Shadow DOM widget and send a grounded query.
-          You can also paste this page's URL inside <strong>Dashboard → Knowledge</strong> to test BizBot's live crawler, table extractor, and auto-FAQ generator.
+          Want to inspect the knowledge base and try live URL extraction without modifying the database?
+          Open <a href="/dashboard/" style="color: #fbbf24; font-weight: 600;">Admin Dashboard →</a> and sign in as a read-only Hackathon Visitor:
+          <code>demo@gmail.com</code> / <code>admin@123</code>.
         </p>
       </div>
     </main>
@@ -874,7 +876,7 @@
       // BizBot widget loader
       var params = new URLSearchParams(location.search);
       var isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1";
-      var defaultApi = isLocal ? location.origin : "https://bharatstack-932p.onrender.com";
+      var defaultApi = isLocal ? location.origin : "https://hackathonbharatstack.onrender.com";
       var explicitKey = (params.get("key") || "").trim();
       var api = (params.get("api") || defaultApi).replace(/\/$/, "");
       var name = params.get("name") || "";

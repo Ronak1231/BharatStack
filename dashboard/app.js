@@ -71,10 +71,21 @@ function loginView() {
     Object.assign(S, { token: r.token, role: r.role, email: r.email, ownTenant: r.tenant_id, tenantId: null }); route();
   } }, h("h1", {}, "Sign in"), h("p", { class: "muted" }, "The server sleeps when idle, so the first sign-in can take up to a minute."), apiStatus,
     h("label", {}, "Email"), email, h("label", {}, "Password"), pw, h("p", {}, h("button", { class: "primary", type: "submit" }, "Sign in")));
+  const visitorLogin = h("button", {
+    type: "button",
+    onclick: () => {
+      email.value = "demo@gmail.com";
+      pw.value = "admin@123";
+      form.requestSubmit();
+    }
+  }, "Sign in as Hackathon Visitor →");
   const demoCard = h("div", { class: "card login-demo" },
-    h("h2", {}, "Live Demo Sample Site"),
-    h("p", { class: "muted" }, "Test the embedded BizBot widget on a sample local business website (Tandoor & Table) without signing in."),
-    h("a", { class: "btn-link", href: "/demo.html" }, "Open Live Sample Site →"));
+    h("h2", {}, "Hackathon Visitor & Live Demo"),
+    h("p", { class: "muted" }, "Read-only reviewer login to inspect the knowledge base & run live extraction previews (no DB changes, no widget embed key):"),
+    h("pre", {}, "Email:    demo@gmail.com\nPassword: admin@123"),
+    h("div", { class: "row" },
+      visitorLogin,
+      h("a", { class: "btn-link", href: "/demo.html" }, "Open Live Sample Site →")));
   $app.replaceChildren(h("div", { class: "login-wrap" }, form, demoCard));
   animateView();
   checkApiHealth(12000).then((ok) => {
