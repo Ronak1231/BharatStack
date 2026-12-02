@@ -5,10 +5,12 @@ const S = { token: sessionStorage.getItem("bb_token"), role: sessionStorage.getI
 const $app = document.getElementById("app");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function animateView() {
+function animateView(includeSide = false) {
   if (!window.gsap || reducedMotion) return;
-  const targets = $app.querySelectorAll(".side, main > h1, main > .grid, main > .card, main > div > .card");
-  if (targets.length) window.gsap.from(targets, { y: 12, opacity: 0, duration: 0.38, ease: "power2.out", stagger: 0.045, clearProps: "transform,opacity" });
+  const sel = includeSide ? ".side, main > h1, main > .grid, main > .card, main > div > .card, .login-wrap > .card"
+                          : "main > h1, main > .grid, main > .card, main > div > .card, .login-wrap > .card";
+  const targets = $app.querySelectorAll(sel);
+  if (targets.length) window.gsap.from(targets, { y: 12, opacity: 0, duration: 0.34, ease: "power2.out", stagger: 0.04, clearProps: "transform,opacity" });
 }
 
 // Safe DOM builder: text is always inserted as text nodes, never HTML (conversations contain untrusted input).
@@ -149,23 +151,28 @@ const isReviewer = () => S.role === "reviewer";
 const TABS = [["overview", "Overview"], ["knowledge", "Knowledge"], ["faqs", "FAQs"], ["conversations", "Conversations"], ["leads", "Leads"], ["settings", "Settings"]];
 function shell(content, tenantsPage) {
   const roleLabel = isReviewer() ? " · reviewer (read-only)" : (S.role === "super_admin" ? " · super admin" : "");
-  const nav = h("nav", { class: "side" }, h("div", { class: "brand" }, "BizBot"), h("div", { class: "who" }, S.email + roleLabel));
+  const nav = h("nav", { class: "side", "aria-label": "Dashboard navigation" },
+    h("div", { class: "brand" }, "BizBot"),
+    h("div", { class: "who" }, S.email + roleLabel));
   if (S.role === "super_admin") nav.append(h("button", { "aria-current": tenantsPage ? "page" : null, onclick: () => { S.tenantId = null; sessionStorage.removeItem("bb_pick"); route(); } }, "All clients"));
-  if (!tenantsPage) TABS.forEach(([k, label]) => nav.append(h("button", { "aria-current": S.tab === k ? "page" : null, onclick: () => { S.tab = k; route(); } }, label)));
-  nav.append(h("div", { class: "spacer" }), h("button", { onclick: logout }, "Sign out"));
+  if (!tenantsPage) TABS.forEach(([k, label]) => nav.append(h("button", { "aria-current": S.tab === k ? "page" : null, onclick: () => { S.tab = k; window.scrollTo({ top: 0, behavior: "instant" }); route(); } }, label)));
+  nav.append(h("div", { class: "side-foot" },
+    h("a", { class: "side-link", href: "/demo.html", target: "_blank", rel: "noopener" }, "Live Sample Site ↗"),
+    h("button", { onclick: logout }, "Sign out")));
   return h("div", { class: "shell" }, nav, content);
 }
 
 async function tenantView() {
   clearInterval(S.timer);
+  const existingShell = $app.querySelector(".shell");
   const body = h("main", {}, h("p", { class: "muted" }, "Loading…"));
   $app.replaceChildren(shell(body));
-  animateView();
+  if (!existingShell) animateView(true);
   const t = await act(() => api("/api/tenant"));
   if (!t) return;
   const views = { overview, knowledge, faqs, conversations, leads, settings };
   body.replaceChildren(h("h1", {}, t.name), await views[S.tab](t));
-  animateView();
+  animateView(false);
 }
 
 // ------------------------------------------------------------------ overview
@@ -227,13 +234,34 @@ async function knowledge(t) {
   const lastJob = jobs[0];
 
   if (ro) {
+    const chunkSearch = h("input", { type: "search", placeholder: "Search indexed knowledge chunks (e.g. Jain, Banquet, FC Road)…", style: "margin-bottom:.8rem" });
+    const chunkList = h("div", { class: "chunk-list", "data-lenis-prevent": true });
+    const renderChunks = (q) => {
+      const needle = (q || "").trim().toLowerCase();
+      const filtered = needle ? chunks.filter((c) => (c.content + " " + (c.heading || "") + " " + (c.page_title || "")).toLowerCase().includes(needle)) : chunks;
+      chunkList.replaceChildren(filtered.length
+        ? filtered.map((c) => h("div", { class: "chunk-item" },
+            h("div", { class: "chunk-head" }, pill(c.kind === "faq" ? "ok" : "new"), h("span", {}, c.heading || c.page_title || c.source_url)),
+            h("p", { class: "chunk-body" }, c.content)))
+        : h("p", { class: "muted" }, chunks.length ? "No chunks match that search." : "No chunks indexed yet."));
+    };
+    chunkSearch.addEventListener("input", () => renderChunks(chunkSearch.value));
+    renderChunks("");
+
+    const bi = kb.business_info || {};
+    const biKeys = Object.entries(bi).filter(([, v]) => v != null && (!Array.isArray(v) || v.length) && (typeof v !== "object" || Object.keys(v).length));
+    const biNode = biKeys.length
+      ? h("div", { class: "kv-grid" }, biKeys.map(([k, v]) => h("div", { class: "kv-box" },
+          h("b", {}, k.replace(/_/g, " ")),
+          h("div", { class: "chunk-body" }, Array.isArray(v) ? v.map((x) => typeof x === "object" ? `${x.name || ""}${x.price ? " (" + x.price + ")" : ""}` : String(x)).join(", ") : (typeof v === "object" ? JSON.stringify(v) : String(v))))))
+      : h("p", { class: "muted" }, "No structured business details saved yet — run extraction preview above to inspect a page.");
+
     wrap.append(
       previewCard,
       h("div", { class: "card" }, h("h2", {}, "Sources (read-only)"),
         sources.length ? h("table", {}, h("thead", {}, h("tr", {}, ["Source", "Status", "Chunks"].map((x) => h("th", {}, x)))), h("tbody", {}, sources.map((s) => h("tr", {}, h("td", {}, s.name || s.url, h("div", { class: "muted" }, s.type)), h("td", {}, pill(s.status)), h("td", {}, s.chunks))))) : h("p", { class: "muted" }, "No sources yet.")),
-      h("div", { class: "card" }, h("h2", {}, `Knowledge chunks (${kb.chunks})`),
-        chunks.length ? chunks.map((c) => h("div", { style: "margin-bottom:.7rem" }, h("div", { class: "muted" }, `${c.kind} · ${c.heading || c.page_title || c.source_url}`), h("pre", {}, c.content))) : h("p", { class: "muted" }, "No chunks indexed yet.")),
-      h("div", { class: "card" }, h("h2", {}, "Business details found"), info));
+      h("div", { class: "card" }, h("h2", {}, `Knowledge chunks (${kb.chunks})`), chunkSearch, chunkList),
+      h("div", { class: "card" }, h("h2", {}, "Business details found"), biNode));
     return wrap;
   }
 

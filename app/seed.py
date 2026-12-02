@@ -93,6 +93,22 @@ We serve authentic Jain food strictly without onion, garlic, or root vegetables,
 """
 
 
+TANDOOR_INFO = {
+    "business_name": "Tandoor & Table",
+    "address": "14 FC Road, Shivajinagar, Pune 411004 (+ Kothrud, Baner, Viman Nagar, Wakad)",
+    "phones": ["+91 20 2555 0101", "+91 20 2555 0102", "+91 20 2555 0103", "+91 20 2555 0104", "+91 20 2555 0105"],
+    "emails": ["reservations@tandoorandtable.in"],
+    "opening_hours": ["Mon-Sun 11:30 AM - 11:30 PM"],
+    "services": [
+        {"name": "Paneer Butter Masala", "price": "₹220"},
+        {"name": "Dal Makhani", "price": "₹195"},
+        {"name": "The Royal Thali", "price": "₹350 - ₹450"},
+        {"name": "Silver Banquet Package (40-80 guests)", "price": "₹499/plate"},
+        {"name": "Gold Banquet Package (80-200 guests)", "price": "₹699/plate"},
+    ],
+}
+
+
 def seed_tandoor_demo(with_knowledge: bool = True) -> dict:
     """Idempotent seed for the live sample restaurant site (/demo.html)."""
     with SessionLocal() as db:
@@ -106,10 +122,14 @@ def seed_tandoor_demo(with_knowledge: bool = True) -> dict:
                 tone="warm, hospitable, and concise", brand_color="#d97706", timezone="Asia/Kolkata",
                 owner_email="reservations@tandoorandtable.in", consent_scraping=True, consent_at=utcnow(),
                 consent_note="Built-in sample demo site",
+                business_info=TANDOOR_INFO,
                 working_hours={d: "11:30-23:30" for d in ("mon", "tue", "wed", "thu", "fri", "sat", "sun")})
             db.add(t)
             db.commit()
             db.refresh(t)
+        elif not t.business_info:
+            t.business_info = TANDOOR_INFO
+            db.commit()
         knowledge = False
         if with_knowledge:
             try:
