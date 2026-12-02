@@ -14,7 +14,7 @@ if len(settings.secret_key) < 32 or settings.secret_key.startswith("dev-secret")
     logging.getLogger(__name__).warning("SECRET_KEY is short/default. Set a long random value in production.")
 app = FastAPI(title="BizBot Platform", version="1.0.0")
 
-PUBLIC_PREFIXES = ("/api/chat", "/api/widget-config", "/health")
+PUBLIC_PREFIXES = ("/api/chat", "/api/widget-config", "/api/demo-config", "/health")
 ALLOW_HEADERS = "Authorization, Content-Type, X-API-Key"
 
 

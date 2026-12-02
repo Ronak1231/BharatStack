@@ -36,6 +36,13 @@ def cmd_seed(_args) -> int:
     return 0
 
 
+def cmd_seed_tandoor(_args) -> int:
+    from app.seed import seed_tandoor_demo
+    info = seed_tandoor_demo(with_knowledge=bool(get_settings().gemini_api_key))
+    print("Tandoor demo tenant:", info)
+    return 0
+
+
 def cmd_scrape(args) -> int:
     from app.services import ingest
     with SessionLocal() as db:
@@ -81,6 +88,7 @@ def main(argv=None) -> int:
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("bootstrap").set_defaults(fn=cmd_bootstrap)
     sub.add_parser("seed").set_defaults(fn=cmd_seed)
+    sub.add_parser("seed-tandoor").set_defaults(fn=cmd_seed_tandoor)
     sc = sub.add_parser("scrape")
     sc.add_argument("--tenant", required=True)
     sc.add_argument("--url", required=True)

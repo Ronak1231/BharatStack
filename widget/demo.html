@@ -425,8 +425,8 @@
     (function () {
       var params = new URLSearchParams(location.search);
       var isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1";
-      var defaultApi = isLocal ? location.origin : "https://web-chatbot-ipyv.onrender.com";
-      var key = (params.get("key") || "tk_IdFD98PcWPz6XVFeE8EL8jmBgUY4Wml8").trim();
+      var defaultApi = isLocal ? location.origin : "https://bharatstack-932p.onrender.com";
+      var explicitKey = (params.get("key") || "").trim();
       var api = (params.get("api") || defaultApi).replace(/\/$/, "");
       var name = params.get("name") || "";
 
@@ -434,8 +434,6 @@
       var tenantLabel = document.getElementById("tenant-label");
       var apiStatus = document.getElementById("api-status");
       var apiDot = document.getElementById("api-dot");
-      keyInput.value = key;
-      tenantLabel.textContent = (name ? name + " · " : "") + "Key: " + key.slice(0, 12) + "…";
 
       document.getElementById("key-form").addEventListener("submit", function (ev) {
         ev.preventDefault();
@@ -447,23 +445,54 @@
         location.href = nextUrl.toString();
       });
 
-      fetch(api + "/api/widget-config?key=" + encodeURIComponent(key))
-        .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
-        .then(function (cfg) {
-          apiDot.classList.add("ok");
-          apiStatus.textContent = "Bot connected: " + (cfg.business_name || cfg.bot_name || "Online");
-        })
-        .catch(function () {
-          apiStatus.textContent = "Waking up API or invalid key… click the chat bubble";
-        });
+      function mountWidget(key, labelName) {
+        keyInput.value = key;
+        tenantLabel.textContent = (labelName ? labelName + " · " : "") + "Key: " + key.slice(0, 12) + "…";
+        var s = document.createElement("script");
+        s.src = "/widget.js";
+        s.setAttribute("data-key", key);
+        s.setAttribute("data-api", api);
+        s.setAttribute("data-starter-pills", "🍲 Menu & Prices,📍 Branches,🌿 Jain Options,🏢 Banquet Halls");
+        s.defer = true;
+        document.body.appendChild(s);
+      }
 
-      var s = document.createElement("script");
-      s.src = "/widget.js";
-      s.setAttribute("data-key", key);
-      s.setAttribute("data-api", api);
-      s.setAttribute("data-starter-pills", "🍲 Menu & Prices,📍 Branches,🌿 Jain Options,🏢 Banquet Halls");
-      s.defer = true;
-      document.body.appendChild(s);
+      if (explicitKey) {
+        mountWidget(explicitKey, name);
+        fetch(api + "/api/widget-config?key=" + encodeURIComponent(explicitKey))
+          .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+          .then(function (cfg) {
+            apiDot.classList.add("ok");
+            apiStatus.textContent = "Bot connected: " + (cfg.business_name || cfg.bot_name || "Online");
+          })
+          .catch(function () {
+            apiStatus.textContent = "Waking up API or invalid key… click the chat bubble";
+          });
+      } else {
+        var started = Date.now();
+        function loadDefaultDemo() {
+          fetch(api + "/api/demo-config")
+            .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+            .then(function (cfg) {
+              apiDot.classList.add("ok");
+              apiStatus.textContent = "Bot connected: " + (cfg.business_name || cfg.bot_name || "Tandoor & Table");
+              mountWidget(cfg.key, cfg.business_name || "Tandoor & Table");
+            })
+            .catch(function (err) {
+              if (err === 404) {
+                apiStatus.textContent = "No demo tenant yet — sign in to Dashboard or paste a Tenant API key";
+                return;
+              }
+              if (Date.now() - started < 65000) {
+                apiStatus.textContent = "Waking up Render API… please wait a few seconds";
+                setTimeout(loadDefaultDemo, 3000);
+              } else {
+                apiStatus.textContent = "API unavailable right now — paste a Tenant key or refresh";
+              }
+            });
+        }
+        loadDefaultDemo();
+      }
     })();
   </script>
 

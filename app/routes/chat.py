@@ -36,6 +36,17 @@ def tenant_from_key(db: Session, key: str | None, request: Request) -> Tenant:
     return tenant
 
 
+@router.get("/demo-config")
+def demo_config(db: Session = Depends(get_db)):
+    """Public config for the built-in sample demo site (/demo.html); only exposes dedicated demo slugs."""
+    t = (db.scalar(select(Tenant).where(Tenant.slug == "tandoor-demo", Tenant.is_active.is_(True)))
+         or db.scalar(select(Tenant).where(Tenant.slug == "demo", Tenant.is_active.is_(True))))
+    if not t:
+        raise HTTPException(404, "No public demo tenant configured")
+    return {"ok": True, "key": t.api_key, "bot_name": t.bot_name, "greeting": t.greeting,
+            "brand_color": t.brand_color, "business_name": t.name}
+
+
 @router.get("/widget-config")
 def widget_config(key: str, request: Request, db: Session = Depends(get_db)):
     """Also doubles as the 'wake up' ping the widget sends when the free-tier server is cold."""

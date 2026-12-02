@@ -38,3 +38,8 @@ def test_public_demo_and_static_routes():
         assert "Tandoor &amp; Table" in r.text
     assert c.get("/widget.js").status_code == 200
     assert c.get("/dashboard/config.js").status_code == 200
+    cors = c.options("/api/demo-config", headers={
+        "Origin": "https://example.com",
+        "Access-Control-Request-Method": "GET",
+    })
+    assert cors.headers.get("access-control-allow-origin") == "*"
