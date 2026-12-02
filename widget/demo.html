@@ -582,6 +582,72 @@
       font-family: ui-monospace, Menlo, Consolas, monospace;
     }
 
+    .lang-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 12px;
+    }
+    .lang-card {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .lang-card:hover {
+      border-color: rgba(251, 191, 36, 0.45);
+      transform: translateY(-2px);
+    }
+    .lang-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.76rem;
+      color: var(--sky);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .lang-q {
+      color: #f1f5f9;
+      font-size: 0.94rem;
+      line-height: 1.45;
+    }
+    .lang-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .lang-actions button {
+      background: rgba(251, 191, 36, 0.12);
+      border: 1px solid rgba(251, 191, 36, 0.32);
+      color: var(--amber-light);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .lang-actions button:hover {
+      background: var(--amber-light);
+      color: #0f172a;
+    }
+    .lang-actions button.copy-btn {
+      background: rgba(30, 41, 59, 0.8);
+      border-color: var(--card-border);
+      color: var(--text-muted);
+    }
+    .lang-actions button.copy-btn:hover {
+      border-color: var(--sky);
+      color: var(--sky);
+      background: rgba(30, 41, 59, 1);
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .orb, .dot, .shimmer-badge, .marquee-track { animation: none !important; }
       .spotlight-card, .action-btn, .cta-primary, .cta-ghost { transition: none !important; }
@@ -729,10 +795,27 @@
         </div>
       </div>
 
+      <section aria-labelledby="multilang-heading" class="reveal">
+        <div class="section-head">
+          <div class="section-title" id="multilang-heading">🌐 Try Multilingual Sample Questions</div>
+          <div class="filter-tabs" id="lang-tabs" role="tablist" aria-label="Language selector">
+            <button class="tab-btn active" data-lang="en" type="button">English</button>
+            <button class="tab-btn" data-lang="hi" type="button">हिन्दी (Hindi)</button>
+            <button class="tab-btn" data-lang="hinglish" type="button">Hinglish</button>
+            <button class="tab-btn" data-lang="mr" type="button">मराठी (Marathi)</button>
+            <button class="tab-btn" data-lang="mr_roman" type="button">Roman Marathi</button>
+            <button class="tab-btn" data-lang="lead" type="button">Lead Capture</button>
+          </div>
+        </div>
+        <div class="panel-box">
+          <div id="lang-questions" class="lang-list"></div>
+        </div>
+      </section>
+
       <section aria-labelledby="menu-heading" class="reveal">
         <div class="section-head">
           <div class="section-title" id="menu-heading">📋 Full Menu &amp; Banquet Packages</div>
-          <div class="filter-tabs" role="tablist" aria-label="Menu category filter">
+          <div class="filter-tabs" id="menu-tabs" role="tablist" aria-label="Menu category filter">
             <button class="tab-btn active" data-cat="all" type="button">All</button>
             <button class="tab-btn" data-cat="mains" type="button">Curries &amp; Mains</button>
             <button class="tab-btn" data-cat="breads" type="button">Breads &amp; Rice</button>
@@ -860,11 +943,98 @@
         });
       });
 
+      // Multilingual sample questions tabs
+      var SAMPLE_QUESTIONS = {
+        en: [
+          { tag: "Prices", q: "What is the price of Paneer Butter Masala and The Royal Thali?" },
+          { tag: "Branches", q: "Where are your 5 branches in Pune and what are their phone numbers?" },
+          { tag: "Jain Kitchen", q: "Do you serve Jain food without onion and garlic?" },
+          { tag: "Banquets", q: "What is the capacity and cost of your Silver and Gold banquet packages?" }
+        ],
+        hi: [
+          { tag: "कीमतें / Menu", q: "पनीर बटर मसाला और रॉयल थाली की कीमत क्या है?" },
+          { tag: "जैन खाना", q: "क्या आप बिना प्याज और लहसुन का जैन खाना परोसते हैं?" },
+          { tag: "शाखाएँ / Phone", q: "पुणे में आपकी शाखाएँ कहाँ-कहाँ हैं और फोन नंबर क्या हैं?" },
+          { tag: "बैंक्वेट हॉल", q: "बैंक्वेट हॉल पैकेज की क्षमता और प्रति प्लेट कीमत कितनी है?" }
+        ],
+        hinglish: [
+          { tag: "Prices", q: "Paneer Butter Masala aur Butter Naan ka price kya hai?" },
+          { tag: "Jain Option", q: "Kya aapke paas Jain thali milti hai bina pyaz lahsun ke?" },
+          { tag: "Branches", q: "Baner ya FC Road branch ka phone number aur timing batao." },
+          { tag: "Banquet", q: "100 guests ke liye banquet hall booking ka kya rate hai?" }
+        ],
+        mr: [
+          { tag: "शाखा व वेळ", q: "पुण्यात तुमच्या कोणत्या शाखा आहेत आणि त्यांची वेळ काय आहे?" },
+          { tag: "जैन जेवण", q: "तुमच्याकडे कांदा-लसूण विरहित जैन जेवण मिळते का?" },
+          { tag: "थाळी किंमत", q: "रॉयल थाळीमध्ये काय काय मिळते आणि त्याची किंमत किती आहे?" },
+          { tag: "बँक्वेट हॉल", q: "बँक्वेट हॉलसाठी सिल्व्हर आणि गोल्ड पॅकेजचे दर काय आहेत?" }
+        ],
+        mr_roman: [
+          { tag: "Address & Phone", q: "FC Road branch cha address ani phone number kay aahe?" },
+          { tag: "Menu Price", q: "Paneer Butter Masala ani Butter Naan chi kimmat kiti aahe?" },
+          { tag: "Banquet", q: "Banquet hall sathi 80 lokancha package kiti la padel?" }
+        ],
+        lead: [
+          { tag: "English Lead", q: "Please call me back for a banquet booking for 100 guests. My name is Aarav, phone 9876543210." },
+          { tag: "Hinglish Lead", q: "Mujhe 80 logon ke liye banquet book karna hai, mera naam Priya hai aur number 9876543210 hai." },
+          { tag: "Marathi Lead", q: "मला टेबल बुक करायचे आहे, माझे नाव रोहन आहे आणि नंबर 9876543210 आहे." }
+        ]
+      };
+      var langBox = document.getElementById("lang-questions");
+      function renderLang(code) {
+        var items = SAMPLE_QUESTIONS[code] || SAMPLE_QUESTIONS.en;
+        langBox.replaceChildren();
+        items.forEach(function (item) {
+          var card = document.createElement("div");
+          card.className = "lang-card";
+          var meta = document.createElement("div");
+          meta.className = "lang-meta";
+          meta.textContent = item.tag;
+          var qEl = document.createElement("div");
+          qEl.className = "lang-q";
+          qEl.textContent = item.q;
+          var actions = document.createElement("div");
+          actions.className = "lang-actions";
+          var askBtn = document.createElement("button");
+          askBtn.type = "button";
+          askBtn.textContent = "Ask Bot →";
+          askBtn.addEventListener("click", function () {
+            if (window.BizBot) window.BizBot.ask(item.q);
+          });
+          var copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "copy-btn";
+          copyBtn.textContent = "Copy";
+          copyBtn.addEventListener("click", function () {
+            if (navigator.clipboard) {
+              navigator.clipboard.writeText(item.q).then(function () {
+                copyBtn.textContent = "Copied ✓";
+                setTimeout(function () { copyBtn.textContent = "Copy"; }, 1600);
+              });
+            }
+          });
+          actions.appendChild(askBtn);
+          actions.appendChild(copyBtn);
+          card.appendChild(meta);
+          card.appendChild(qEl);
+          card.appendChild(actions);
+          langBox.appendChild(card);
+        });
+      }
+      renderLang("en");
+      document.querySelectorAll("#lang-tabs .tab-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("#lang-tabs .tab-btn").forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          renderLang(btn.getAttribute("data-lang"));
+        });
+      });
+
       // Interactive menu category filter
       var rows = document.querySelectorAll("#menu-rows tr");
-      document.querySelectorAll(".tab-btn").forEach(function (btn) {
+      document.querySelectorAll("#menu-tabs .tab-btn").forEach(function (btn) {
         btn.addEventListener("click", function () {
-          document.querySelectorAll(".tab-btn").forEach(function (b) { b.classList.remove("active"); });
+          document.querySelectorAll("#menu-tabs .tab-btn").forEach(function (b) { b.classList.remove("active"); });
           btn.classList.add("active");
           var cat = btn.getAttribute("data-cat");
           rows.forEach(function (r) {
