@@ -58,6 +58,18 @@ def widget_script():
     widget_file = Path(__file__).resolve().parent.parent / "widget" / "widget.js"
     return FileResponse(widget_file, media_type="application/javascript")
 
+
+@app.get("/demo", include_in_schema=False)
+@app.get("/demo.html", include_in_schema=False)
+def demo_page():
+    demo_file = Path(__file__).resolve().parent.parent / "widget" / "demo.html"
+    return FileResponse(demo_file, media_type="text/html")
+
+
+@app.get("/robots.txt", include_in_schema=False)
+def robots_txt():
+    return Response("User-agent: *\nAllow: /\n", media_type="text/plain")
+
 # Convenience for local dev / single-host deploys: http://localhost:8000/dashboard/ and /widget/widget.js
 root = Path(__file__).resolve().parent.parent
 for name in ("dashboard", "widget"):

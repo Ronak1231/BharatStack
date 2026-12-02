@@ -25,6 +25,19 @@ function toast(msg, bad) { const t = document.getElementById("toast"); t.textCon
 const fmt = (d) => (d ? new Date(d).toLocaleString() : "—");
 const pill = (s) => h("span", { class: "pill " + s }, s);
 
+async function checkApiHealth(timeoutMs = 5000) {
+  const ctrl = new AbortController();
+  const id = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    const r = await fetch(API + "/health", { signal: ctrl.signal });
+    return r.ok;
+  } catch (_) {
+    return false;
+  } finally {
+    clearTimeout(id);
+  }
+}
+
 async function api(path, { method = "GET", body, form, raw } = {}) {
   const url = new URL(API + path, location.origin);
   if (S.role === "super_admin" && S.tenantId && !path.startsWith("/api/admin")) url.searchParams.set("tenant_id", S.tenantId);
@@ -32,7 +45,12 @@ async function api(path, { method = "GET", body, form, raw } = {}) {
   if (body) headers["Content-Type"] = "application/json";
   let res;
   try { res = await fetch(url, { method, headers, body: form || (body ? JSON.stringify(body) : undefined) }); }
-  catch (e) { throw new Error("Couldn't connect to the API. Check its URL and the dashboard origin in Render's DASHBOARD_ORIGINS. If the service was idle, wait for it to wake up and try again."); }
+  catch (e) {
+    if (API && await checkApiHealth(4000)) {
+      throw new Error(`API is online, but CORS blocked ${location.origin}. Add "${location.origin}" to Render's DASHBOARD_ORIGINS env var and redeploy.`);
+    }
+    throw new Error(`Couldn't connect to the API (${API || location.origin}). If the Render free-tier service was idle, wait ~30–60s for it to wake up and try again.`);
+  }
   if (res.status === 401 && S.token) { logout(); throw new Error("Session expired. Sign in again."); }
   if (!res.ok) { let d = res.statusText; try { const j = await res.json(); d = typeof j.detail === "string" ? j.detail : JSON.stringify(j.detail); } catch (_) {} throw new Error(d); }
   return raw ? res : res.json();
@@ -44,16 +62,27 @@ function logout() { sessionStorage.clear(); Object.assign(S, { token: null, role
 // ------------------------------------------------------------------ login
 function loginView() {
   const email = h("input", { type: "email", autocomplete: "username", required: true }), pw = h("input", { type: "password", autocomplete: "current-password", required: true });
+  const apiStatus = h("p", { class: "muted api-status" }, "Checking API connection…");
   const form = h("form", { class: "card login", onsubmit: async (ev) => {
     ev.preventDefault();
     const r = await act(() => api("/api/auth/login", { method: "POST", body: { email: email.value, password: pw.value } }));
     if (!r) return;
     sessionStorage.setItem("bb_token", r.token); sessionStorage.setItem("bb_role", r.role); sessionStorage.setItem("bb_email", r.email); sessionStorage.setItem("bb_tenant", r.tenant_id || "");
     Object.assign(S, { token: r.token, role: r.role, email: r.email, ownTenant: r.tenant_id, tenantId: null }); route();
-  } }, h("h1", {}, "Sign in"), h("p", { class: "muted" }, "The server sleeps when idle, so the first sign-in can take up to a minute."),
+  } }, h("h1", {}, "Sign in"), h("p", { class: "muted" }, "The server sleeps when idle, so the first sign-in can take up to a minute."), apiStatus,
     h("label", {}, "Email"), email, h("label", {}, "Password"), pw, h("p", {}, h("button", { class: "primary", type: "submit" }, "Sign in")));
-  $app.replaceChildren(form);
+  const demoCard = h("div", { class: "card login-demo" },
+    h("h2", {}, "Live Demo Sample Site"),
+    h("p", { class: "muted" }, "Test the embedded BizBot widget on a sample local business website (Tandoor & Table) without signing in."),
+    h("a", { class: "btn-link", href: "/demo.html" }, "Open Live Sample Site →"));
+  $app.replaceChildren(h("div", { class: "login-wrap" }, form, demoCard));
   animateView();
+  checkApiHealth(12000).then((ok) => {
+    apiStatus.textContent = ok
+      ? `API ready (${API || location.origin})`
+      : `API is waking up or unreachable (${API || location.origin}). Try again in 30–60s.`;
+    apiStatus.classList.toggle("ok", ok);
+  });
 }
 
 // ------------------------------------------------------------------ super admin
@@ -102,11 +131,15 @@ async function tenantView() {
 // ------------------------------------------------------------------ overview
 async function overview(t) {
   const s = await api("/api/stats"), kb = await api("/api/kb");
-  const widgetUrl = window.BIZBOT_WIDGET_URL || location.origin + "/widget/widget.js";
+  const widgetUrl = window.BIZBOT_WIDGET_URL || location.origin + "/widget.js";
   const apiBase = API || location.origin;
   const snippet = `<script src="${widgetUrl}" data-key="${t.api_key}" data-api="${apiBase}" defer></` + `script>`;
+  const demoHref = `/demo.html?key=${encodeURIComponent(t.api_key)}&api=${encodeURIComponent(apiBase)}&name=${encodeURIComponent(t.name)}`;
   return h("div", {}, h("div", { class: "grid" }, [["Conversations (7 days)", s.conversations_7d], ["Messages (7 days)", s.messages_7d], ["Leads (7 days)", s.leads_7d], ["Leads total", s.leads_total], ["Messages today", `${s.messages_24h} / ${s.daily_cap}`], ["Knowledge chunks", kb.chunks]].map(([l, v]) => h("div", { class: "stat" }, h("b", {}, v), l))),
-    h("div", { class: "card", style: "margin-top:1.1rem" }, h("h2", {}, "Add the chatbot to any website"), h("p", { class: "muted" }, "This framework-independent script works on HTML sites, CMS platforms, and React or other web apps. Add it to the site-wide footer or root layout wherever custom scripts are allowed."), h("pre", {}, snippet), h("button", { onclick: () => navigator.clipboard.writeText(snippet).then(() => toast("Copied")) }, "Copy snippet")),
+    h("div", { class: "card", style: "margin-top:1.1rem" }, h("h2", {}, "Add the chatbot to any website"), h("p", { class: "muted" }, "This framework-independent script works on HTML sites, CMS platforms, and React or other web apps. Add it to the site-wide footer or root layout wherever custom scripts are allowed."), h("pre", {}, snippet),
+      h("div", { class: "row" },
+        h("button", { onclick: () => navigator.clipboard.writeText(snippet).then(() => toast("Copied")) }, "Copy snippet"),
+        h("a", { class: "btn-link", href: demoHref, target: "_blank", rel: "noopener" }, "Test on Live Sample Site →"))),
     h("div", { class: "card" }, h("h2", {}, "WhatsApp"), h("p", {}, "Webhook URL: ", h("code", {}, apiBase + "/webhooks/whatsapp")), h("p", { class: "muted" }, t.whatsapp_phone_number_id ? "Connected to phone number ID " + t.whatsapp_phone_number_id : "Not connected. Add the phone number ID and token in Settings.")));
 }
 
@@ -128,7 +161,8 @@ async function knowledge(t) {
   wrap.append(
     h("div", { class: "card" }, h("h2", {}, "Sources"), h("label", { class: "inline" }, consent, h("span", {}, "I own this website or have the owner's permission to scrape it. The crawler also obeys robots.txt.")),
       sources.length ? h("table", {}, h("thead", {}, h("tr", {}, ["Source", "Status", "Chunks", ""].map((x) => h("th", {}, x)))), h("tbody", {}, sources.map((s) => h("tr", {}, h("td", {}, s.name || s.url, h("div", { class: "muted" }, s.type), s.last_error && h("div", { class: "muted" }, s.last_error)), h("td", {}, pill(s.status)), h("td", {}, s.chunks), h("td", {}, h("button", { class: "danger", onclick: async () => { if (confirm("Remove this source and its knowledge?")) { await act(() => api("/api/sources/" + s.id, { method: "DELETE" })); tenantView(); } } }, "Remove")))))) : h("p", { class: "muted" }, "Add the client's website to get started."),
-      h("form", { class: "row", style: "margin-top:.8rem", onsubmit: async (ev) => { ev.preventDefault(); if (await act(() => api("/api/sources", { method: "POST", body: { type: stype.value, url: url.value } }), "Source added")) tenantView(); } }, h("div", {}, stype), h("div", { class: "grow" }, url), h("button", {}, "Add source"))),
+      h("form", { class: "row", style: "margin-top:.8rem", onsubmit: async (ev) => { ev.preventDefault(); if (await act(() => api("/api/sources", { method: "POST", body: { type: stype.value, url: url.value } }), "Source added")) tenantView(); } }, h("div", {}, stype), h("div", { class: "grow" }, url), h("button", { type: "submit" }, "Add source"),
+        h("button", { type: "button", onclick: () => { stype.value = "page"; url.value = location.origin + "/demo.html"; toast("Sample site URL filled — click Add source"); } }, "Use sample site"))),
     h("div", { class: "card" }, h("h2", {}, "Build"), h("p", { class: "muted" }, `${kb.pages} pages · ${kb.chunks} chunks · last updated ${fmt(kb.last_crawled_at)}. Re-crawls run weekly automatically if enabled.`), build,
       lastJob && h("div", { style: "margin-top:.9rem" }, h("div", {}, pill(lastJob.status), " ", `${lastJob.pages_done}/${lastJob.pages_found || "?"} pages · +${lastJob.chunks_added} new · ${lastJob.chunks_reused} unchanged · ${lastJob.chunks_removed} removed · ${lastJob.faqs_generated} FAQ drafts`),
         running && h("progress", { max: Math.max(lastJob.pages_found, 1), value: lastJob.pages_done }),

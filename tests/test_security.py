@@ -24,3 +24,17 @@ def test_dashboard_cors_requires_exact_allowlist(monkeypatch):
     assert app_main._is_allowed_origin("http://localhost:3000")
     assert not app_main._is_allowed_origin("https://untrusted-preview.vercel.app")
     assert not app_main._is_allowed_origin("*")
+
+
+def test_public_demo_and_static_routes():
+    from fastapi.testclient import TestClient
+
+    c = TestClient(app_main.app)
+    assert c.get("/health").json() == {"status": "ok"}
+    assert "Allow: /" in c.get("/robots.txt").text
+    for path in ("/demo", "/demo.html", "/widget/demo.html"):
+        r = c.get(path)
+        assert r.status_code == 200
+        assert "Tandoor &amp; Table" in r.text
+    assert c.get("/widget.js").status_code == 200
+    assert c.get("/dashboard/config.js").status_code == 200

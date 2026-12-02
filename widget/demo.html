@@ -3,15 +3,35 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Tandoor & Table — Smart Chatbot Integration Demo</title>
+  <title>Tandoor &amp; Table — Pure Veg Dining &amp; Live BizBot Demo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    "name": "Tandoor & Table",
+    "servesCuisine": ["North Indian", "Mughlai", "Jain Pure Vegetarian"],
+    "priceRange": "₹350 - ₹900 per person",
+    "telephone": "+91-20-2555-0101",
+    "email": "reservations@tandoorandtable.in",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "14 FC Road, Shivajinagar",
+      "addressLocality": "Pune",
+      "addressRegion": "MH",
+      "postalCode": "411004",
+      "addressCountry": "IN"
+    },
+    "openingHours": "Mo-Su 11:30-23:30"
+  }
+  </script>
   <style>
     :root {
       --bg: #0f172a;
-      --card-bg: rgba(30, 41, 59, 0.7);
-      --card-border: rgba(148, 163, 184, 0.15);
+      --card-bg: rgba(30, 41, 59, 0.72);
+      --card-border: rgba(148, 163, 184, 0.16);
       --accent: #d97706;
       --accent-hover: #b45309;
       --text: #f8fafc;
@@ -23,20 +43,93 @@
       background: radial-gradient(circle at top right, #1e293b, var(--bg));
       color: var(--text);
       min-height: 100vh;
-      padding: 40px 20px;
+      padding: 20px 20px 80px;
       line-height: 1.6;
     }
+    .demo-bar {
+      max-width: 980px;
+      margin: 0 auto 28px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      justify-content: space-between;
+      backdrop-filter: blur(12px);
+    }
+    .demo-bar-left {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+    }
+    .demo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(251, 191, 36, 0.12);
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.28);
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+      display: inline-block;
+    }
+    .dot.ok { background: #22c55e; }
+    .demo-bar-form {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .demo-bar input {
+      background: rgba(30, 41, 59, 0.9);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.84rem;
+      width: 240px;
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+    }
+    .demo-bar button, .demo-link {
+      background: rgba(51, 65, 85, 0.8);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.18s ease;
+    }
+    .demo-bar button:hover, .demo-link:hover {
+      border-color: #fbbf24;
+      color: #fbbf24;
+    }
     .container {
-      max-width: 900px;
+      max-width: 980px;
       margin: 0 auto;
     }
     header {
       text-align: center;
-      margin-bottom: 40px;
+      margin-bottom: 36px;
     }
     h1 {
       font-family: 'Cormorant Garamond', serif;
-      font-size: 3rem;
+      font-size: clamp(2.3rem, 5vw, 3.2rem);
       font-weight: 700;
       color: #fbbf24;
       letter-spacing: -0.02em;
@@ -44,7 +137,7 @@
     }
     .subtitle {
       color: var(--text-muted);
-      font-size: 1.1rem;
+      font-size: 1.05rem;
     }
     .badge {
       display: inline-block;
@@ -58,11 +151,10 @@
       margin-bottom: 12px;
     }
 
-    /* Fast Action Section */
     .section-title {
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 600;
-      margin-bottom: 16px;
+      margin: 32px 0 14px;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -70,16 +162,16 @@
     .quick-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 40px;
+      gap: 10px;
+      margin-bottom: 32px;
     }
     .action-btn {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       color: var(--text);
-      padding: 12px 18px;
+      padding: 11px 16px;
       border-radius: 12px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 500;
       cursor: pointer;
       display: inline-flex;
@@ -89,25 +181,24 @@
       backdrop-filter: blur(10px);
     }
     .action-btn:hover {
-      background: rgba(51, 65, 85, 0.8);
+      background: rgba(51, 65, 85, 0.85);
       border-color: #fbbf24;
       color: #fbbf24;
       transform: translateY(-2px);
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
     }
 
-    /* Cards Grid */
     .grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 20px;
-      margin-bottom: 40px;
+      gap: 18px;
+      margin-bottom: 32px;
     }
     .card {
       background: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: 16px;
-      padding: 24px;
+      padding: 22px;
       backdrop-filter: blur(12px);
       display: flex;
       flex-direction: column;
@@ -119,20 +210,20 @@
       border-color: rgba(251, 191, 36, 0.4);
     }
     .card h3 {
-      font-size: 1.3rem;
+      font-size: 1.25rem;
       margin-bottom: 6px;
       color: #f1f5f9;
     }
     .card .price {
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       font-weight: 600;
       color: #38bdf8;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .card p {
       color: var(--text-muted);
       font-size: 0.9rem;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       flex-grow: 1;
     }
     .card-btn {
@@ -153,9 +244,35 @@
       color: #0f172a;
     }
 
-    /* Footer info */
+    .panel-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 24px;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--card-border);
+    }
+    th {
+      color: #fbbf24;
+      font-weight: 600;
+      font-size: 0.84rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    td { color: #e2e8f0; }
+
     .info-box {
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(15, 23, 42, 0.65);
       border: 1px solid rgba(148, 163, 184, 0.2);
       border-radius: 14px;
       padding: 20px;
@@ -173,45 +290,60 @@
 </head>
 <body>
 
-  <div class="container">
+  <div class="demo-bar" role="region" aria-label="Demo controls">
+    <div class="demo-bar-left">
+      <span class="demo-pill"><span id="api-dot" class="dot"></span> <span id="api-status">Connecting to BizBot API…</span></span>
+      <span id="tenant-label" style="color: var(--text-muted);"></span>
+    </div>
+    <form class="demo-bar-form" id="key-form">
+      <input id="key-input" type="text" placeholder="Paste any Tenant API key (tk_…)" aria-label="Tenant API Key">
+      <button type="submit">Load Bot</button>
+      <a class="demo-link" href="/dashboard/">Admin Dashboard →</a>
+    </form>
+  </div>
+
+  <main class="container">
     <header>
-      <div class="badge">Next-Gen Website Chatbot Integration</div>
-      <h1>Tandoor & Table</h1>
-      <p class="subtitle">Fine Pure Vegetarian Dining Across 5 Branches in Pune</p>
+      <div class="badge">Live Sample Business Site · Embed &amp; Crawl Ready</div>
+      <h1>Tandoor &amp; Table</h1>
+      <p class="subtitle">Pure Vegetarian North Indian Dining, Jain Kitchen &amp; Banquet Halls · Open Daily 11:30 AM – 11:30 PM</p>
     </header>
 
     <div class="section-title">
-      ⚡ One-Click Website Triggers (Clicks directly communicate with the AI Bot)
+      ⚡ One-Click Chatbot Triggers (Test Widget Directly)
     </div>
     <div class="quick-actions">
-      <button class="action-btn" onclick="window.BizBot.ask('What do you recommend for dinner?')">
+      <button class="action-btn" onclick="window.BizBot && window.BizBot.ask('What do you recommend for dinner?')">
         🍲 Chef's Recommendations
       </button>
-      <button class="action-btn" onclick="window.BizBot.ask('What are the prices for Paneer Butter Masala, Butter Naan, and Biryani?')">
-        💰 Check Menu & Dish Prices
+      <button class="action-btn" onclick="window.BizBot && window.BizBot.ask('What are the prices for Paneer Butter Masala, Butter Naan, and Royal Thali?')">
+        💰 Menu &amp; Dish Prices
       </button>
-      <button class="action-btn" onclick="window.BizBot.ask('Where are your 5 branches in Pune located and what are their phone numbers?')">
-        📍 Pune Branches & Contacts
+      <button class="action-btn" onclick="window.BizBot && window.BizBot.ask('Where are your branches located and what are their phone numbers?')">
+        📍 Branches &amp; Contacts
       </button>
-      <button class="action-btn" onclick="window.BizBot.ask('Do you serve Jain food without onion and garlic?')">
-        🌿 Jain & Dietary Options
+      <button class="action-btn" onclick="window.BizBot && window.BizBot.ask('Do you serve Jain food without onion and garlic?')">
+        🌿 Jain &amp; Dietary Options
       </button>
-      <button class="action-btn" onclick="window.BizBot.ask('What is the capacity and package cost for your banquet halls?')">
+      <button class="action-btn" onclick="window.BizBot && window.BizBot.ask('What is the capacity and package cost for your banquet halls?')">
         🏢 Banquet Hall Inquiry
+      </button>
+      <button class="action-btn" onclick="window.BizBot && window.BizBot.ask('क्या आप जैन खाना (बिना प्याज लहसुन) परोसते हैं?')">
+        🇮🇳 Test in Hindi
       </button>
     </div>
 
     <div class="section-title">
-      🍽️ Featured Dishes (Interactive Menu Cards)
+      🍽️ Featured Dishes
     </div>
     <div class="grid">
       <div class="card">
         <div>
           <h3>Paneer Butter Masala</h3>
           <div class="price">₹220</div>
-          <p>Slow-simmered rich tomato and cashew gravy with tender cottage cheese cubes. 100% Pure Veg.</p>
+          <p>Slow-simmered rich tomato and cashew gravy with tender cottage cheese cubes. 100% Pure Veg; available in Jain preparation on request.</p>
         </div>
-        <button class="card-btn" onclick="window.BizBot.ask('Tell me about the Paneer Butter Masala and if it can be prepared Jain.')">
+        <button class="card-btn" onclick="window.BizBot && window.BizBot.ask('Tell me about Paneer Butter Masala and if it can be prepared Jain.')">
           Ask AI About This Dish →
         </button>
       </div>
@@ -220,9 +352,9 @@
         <div>
           <h3>Butter Naan</h3>
           <div class="price">₹45</div>
-          <p>Traditional clay tandoor-fired leavened bread brushed generously with pure butter.</p>
+          <p>Traditional clay tandoor-fired leavened bread brushed generously with pure Amul butter. Pairs best with Dal Makhani and Paneer curries.</p>
         </div>
-        <button class="card-btn" onclick="window.BizBot.ask('What is the price of Butter Naan and what curries pair best with it?')">
+        <button class="card-btn" onclick="window.BizBot && window.BizBot.ask('What is the price of Butter Naan and what curries pair best with it?')">
           Ask Pairing Suggestion →
         </button>
       </div>
@@ -230,32 +362,110 @@
       <div class="card">
         <div>
           <h3>The Royal Thali</h3>
-          <div class="price">₹350 - ₹450</div>
-          <p>A grand banquet on one platter: 3 specialty curries, dal makhani, choice of breads, rice, and hot mithai.</p>
+          <div class="price">₹350 – ₹450</div>
+          <p>A grand banquet on one platter: 3 specialty curries, Dal Makhani, assorted tandoori breads, jeera rice, papad, raita, and hot gulab jamun.</p>
         </div>
-        <button class="card-btn" onclick="window.BizBot.ask('What items are included in The Royal Thali platter?')">
+        <button class="card-btn" onclick="window.BizBot && window.BizBot.ask('What items are included in The Royal Thali platter?')">
           Ask What's Included →
         </button>
       </div>
     </div>
 
+    <section aria-labelledby="menu-heading">
+      <div class="section-title" id="menu-heading">📋 Full Menu &amp; Banquet Packages</div>
+      <div class="panel-box">
+        <table>
+          <thead>
+            <tr><th>Item / Package</th><th>Details</th><th>Price</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Paneer Butter Masala</td><td>Rich tomato-cashew gravy, Jain option available</td><td>₹220</td></tr>
+            <tr><td>Dal Makhani</td><td>24-hour slow-cooked black lentils with cream</td><td>₹195</td></tr>
+            <tr><td>Subz Dum Biryani</td><td>Aromatic basmati rice with vegetables, served with raita</td><td>₹240</td></tr>
+            <tr><td>Butter Naan / Garlic Naan</td><td>Clay tandoor flatbread</td><td>₹45 / ₹65</td></tr>
+            <tr><td>The Royal Thali</td><td>3 curries, Dal Makhani, breads, rice, dessert (Jain Thali ₹350)</td><td>₹350 – ₹450</td></tr>
+            <tr><td>Banquet Hall — Silver Package</td><td>Capacity 40–80 guests, 2 starters, 3 mains, breads, dessert</td><td>₹499 per plate</td></tr>
+            <tr><td>Banquet Hall — Gold Package</td><td>Capacity 80–200 guests, 4 starters, 4 mains, live chaat, dessert</td><td>₹699 per plate</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="branches-heading">
+      <div class="section-title" id="branches-heading">📍 Branches, Timings &amp; Jain Kitchen Policy</div>
+      <div class="panel-box">
+        <table>
+          <thead>
+            <tr><th>Branch</th><th>Address</th><th>Phone</th><th>Timings</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>FC Road (Flagship)</td><td>14 FC Road, Shivajinagar, Pune 411004</td><td>+91 20 2555 0101</td><td>11:30 AM – 11:30 PM</td></tr>
+            <tr><td>Kothrud</td><td>Near Karve Statue, Kothrud, Pune 411038</td><td>+91 20 2555 0102</td><td>11:30 AM – 11:30 PM</td></tr>
+            <tr><td>Baner</td><td>High Street, Baner Road, Pune 411045</td><td>+91 20 2555 0103</td><td>11:30 AM – 11:30 PM</td></tr>
+            <tr><td>Viman Nagar</td><td>Phoenix Marketcity Annex, Pune 411014</td><td>+91 20 2555 0104</td><td>11:30 AM – 11:30 PM</td></tr>
+            <tr><td>Wakad</td><td>Datta Mandir Road, Wakad, Pune 411057</td><td>+91 20 2555 0105</td><td>11:30 AM – 11:30 PM</td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top: 14px; color: var(--text-muted); font-size: 0.92rem;">
+          <strong>100% Pure Vegetarian &amp; Jain Friendly:</strong> Dedicated separate utensils and cooking area for Jain dishes prepared strictly without onion, garlic, or root vegetables. Parking and wheelchair access available at all 5 branches.
+        </p>
+      </div>
+    </section>
+
     <div class="info-box">
-      <strong>💡 How This Works:</strong>
+      <strong>💡 How This Demo Works:</strong>
       <p style="margin-top: 6px;">
-        Instead of a passive chat bubble sitting in the corner, any button on this website calls
-        <code>window.BizBot.ask("Your Question")</code>. The chatbot immediately slides open, sends the query,
-        and provides an instant, grounded response with facts, prices, and branch details.
+        Any button on this page calls <code>window.BizBot.ask("Your Question")</code> to open the Shadow DOM widget and send a grounded query.
+        You can also paste this page's URL inside <strong>Dashboard → Knowledge</strong> to test BizBot's live crawler, table extractor, and auto-FAQ generator.
       </p>
     </div>
-  </div>
+  </main>
 
-  <!-- Chatbot Widget Integration -->
-  <!-- Set data-api to your backend (e.g., https://web-chatbot-ipyv.onrender.com or http://localhost:8000) -->
-  <script src="widget.js"
-          data-key="tk_IdFD98PcWPz6XVFeE8EL8jmBgUY4Wml8"
-          data-api="https://web-chatbot-ipyv.onrender.com"
-          data-starter-pills="🍲 Menu & Prices,📍 Pune Branches,🌿 Jain Options,🏢 Banquet Halls"
-          defer></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(location.search);
+      var isLocal = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+      var defaultApi = isLocal ? location.origin : "https://web-chatbot-ipyv.onrender.com";
+      var key = (params.get("key") || "tk_IdFD98PcWPz6XVFeE8EL8jmBgUY4Wml8").trim();
+      var api = (params.get("api") || defaultApi).replace(/\/$/, "");
+      var name = params.get("name") || "";
+
+      var keyInput = document.getElementById("key-input");
+      var tenantLabel = document.getElementById("tenant-label");
+      var apiStatus = document.getElementById("api-status");
+      var apiDot = document.getElementById("api-dot");
+      keyInput.value = key;
+      tenantLabel.textContent = (name ? name + " · " : "") + "Key: " + key.slice(0, 12) + "…";
+
+      document.getElementById("key-form").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var nextKey = keyInput.value.trim();
+        if (!nextKey) return;
+        var nextUrl = new URL(location.href);
+        nextUrl.searchParams.set("key", nextKey);
+        nextUrl.searchParams.delete("name");
+        location.href = nextUrl.toString();
+      });
+
+      fetch(api + "/api/widget-config?key=" + encodeURIComponent(key))
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })
+        .then(function (cfg) {
+          apiDot.classList.add("ok");
+          apiStatus.textContent = "Bot connected: " + (cfg.business_name || cfg.bot_name || "Online");
+        })
+        .catch(function () {
+          apiStatus.textContent = "Waking up API or invalid key… click the chat bubble";
+        });
+
+      var s = document.createElement("script");
+      s.src = "/widget.js";
+      s.setAttribute("data-key", key);
+      s.setAttribute("data-api", api);
+      s.setAttribute("data-starter-pills", "🍲 Menu & Prices,📍 Branches,🌿 Jain Options,🏢 Banquet Halls");
+      s.defer = true;
+      document.body.appendChild(s);
+    })();
+  </script>
 
 </body>
 </html>

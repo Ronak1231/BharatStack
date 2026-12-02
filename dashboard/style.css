@@ -71,5 +71,13 @@ tbody tr:hover{background:#f1f5f9}
 .pill{font-weight:600;font-size:.78rem;padding:.15rem .6rem;letter-spacing:.01em}
 #toast{box-shadow:0 12px 36px rgba(15,23,42,.28);border-radius:10px;font-weight:500}
 .login{margin-top:clamp(4rem,12vh,8rem);padding:2rem;border-radius:20px;box-shadow:0 20px 60px -10px rgba(15,23,42,.12);border:1px solid #e2e8f0}
+.login-wrap{max-width:420px;margin:clamp(2.5rem,8vh,6rem) auto;padding:0 1rem}
+.login-wrap .login{margin:0 0 1rem;max-width:none}
+.login-demo{padding:1.25rem 1.5rem;border-radius:16px}
+.login-demo h2{font-size:1.05rem;margin-bottom:.3rem}
+.api-status{font-size:.84rem;margin:.35rem 0 .7rem}
+.api-status.ok{color:var(--ok);font-weight:500}
+.btn-link{display:inline-flex;align-items:center;gap:.35rem;padding:.45rem .85rem;border-radius:8px;border:1px solid var(--accent);background:#eef2ff;color:var(--accent);font-weight:600;text-decoration:none;font-size:.92rem;transition:all .16s cubic-bezier(.4,0,.2,1)}
+.btn-link:hover{background:var(--accent);color:#fff;transform:translateY(-1px);box-shadow:0 4px 12px rgba(79,70,229,.25)}
 @media(max-width:760px){nav.side{gap:.2rem;padding:.9rem}nav.side .brand{width:100%;margin-bottom:.3rem}nav.side button{padding:.5rem .7rem}main{padding:1.1rem}.card{padding:1.1rem}}
-@media(prefers-reduced-motion:reduce){nav.side button,button,.card,.stat,input,select,textarea{transition:none}}
+@media(prefers-reduced-motion:reduce){nav.side button,button,.card,.stat,input,select,textarea,.btn-link{transition:none}}
