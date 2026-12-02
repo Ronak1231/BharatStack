@@ -22,7 +22,7 @@ services:
       - key: DASHBOARD_ORIGINS   # exact origin(s), comma-separated; no paths or trailing slash
         sync: false
       - key: GEMINI_CHAT_MODEL
-        value: gemini-2.5-flash
+        value: gemini-3.5-flash-lite
       - key: GEMINI_EMBED_MODEL
         value: gemini-embedding-001
       - key: EMBED_DIM
